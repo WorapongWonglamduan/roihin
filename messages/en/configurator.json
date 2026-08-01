@@ -1,0 +1,14 @@
+{
+  "loading": "Loading...",
+  "notFound": "Product not found",
+  "total": "Total",
+  "captureSnapshot": "Capture preview snapshot",
+  "addToCart": "Add to cart",
+  "beadCountSuffix": "{count} beads",
+  "beadPosition": "Bead {index}",
+  "editingBead": "Editing bead {index}",
+  "selectBeadHint": "Tap a bead above or in the 3D view to start customizing",
+  "applyToAll": "Apply to all beads",
+  "stockShortageTitle": "Some materials are running short",
+  "stockShortageLine": "{label}: {available} available, {requested} needed"
+}

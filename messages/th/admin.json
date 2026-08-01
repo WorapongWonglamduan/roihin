@@ -1,0 +1,190 @@
+{
+  "login": {
+    "title": "Roihin Admin",
+    "emailLabel": "อีเมล",
+    "passwordLabel": "รหัสผ่าน",
+    "submit": "เข้าสู่ระบบ",
+    "submitting": "กำลังเข้าสู่ระบบ...",
+    "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "demoHint": "บัญชีทดลอง: admin@roihin.local / password123"
+  },
+  "themePicker": {
+    "title": "ธีมสี",
+    "trigger": "เปลี่ยนธีมสี",
+    "custom": "กำหนดเอง",
+    "customPlaceholder": "#6366f1"
+  },
+  "nav": {
+    "appName": "Roihin Admin",
+    "openMenu": "เปิดเมนู",
+    "language": "เปลี่ยนภาษา",
+    "dashboard": "แดชบอร์ด",
+    "products": "สินค้า",
+    "inventory": "คลังสินค้า",
+    "orders": "ออร์เดอร์",
+    "logout": "ออกจากระบบ"
+  },
+  "dashboard": {
+    "title": "แดชบอร์ด",
+    "welcome": "สวัสดี {name} ยินดีต้อนรับกลับ",
+    "quickActions": {
+      "products": "จัดการสินค้า ราคา และตัวเลือกทั้งหมด",
+      "orders": "ดูและอัปเดตสถานะคำสั่งซื้อของลูกค้า"
+    },
+    "permissionsTitle": "สิทธิ์การใช้งานของคุณ"
+  },
+  "products": {
+    "title": "สินค้า",
+    "addButton": "เพิ่มสินค้า",
+    "addTitle": "เพิ่มสินค้าใหม่",
+    "editTitle": "แก้ไขสินค้า",
+    "backToList": "กลับไปหน้ารายการสินค้า",
+    "searchPlaceholder": "ค้นหาจาก slug",
+    "itemCount": "{count} รายการ",
+    "empty": "ยังไม่มีสินค้า",
+    "loading": "กำลังโหลด...",
+    "saving": "กำลังบันทึก...",
+    "save": "บันทึก",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "cancel": "ยกเลิก",
+    "active": "เปิดขาย",
+    "inactive": "ปิดขาย",
+    "confirmDeleteTitle": "ยืนยันการลบสินค้า",
+    "confirmDeleteDescription": "ต้องการลบสินค้า \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+    "columns": {
+      "name": "ชื่อสินค้า",
+      "slug": "Slug",
+      "price": "ราคา",
+      "status": "สถานะ"
+    },
+    "fields": {
+      "name": "ชื่อสินค้า",
+      "slug": "Slug",
+      "description": "คำอธิบาย",
+      "basePrice": "ราคาเริ่มต้น",
+      "modelUrl": "ไฟล์ 3D model (.glb)",
+      "coverImageUrl": "รูปหน้าปก",
+      "isActive": "เปิดขาย",
+      "stockQuantity": "จำนวนคงเหลือในสต็อก (เว้นว่างหากไม่ต้องการติดตามสต็อก)"
+    },
+    "media": {
+      "title": "รูปภาพ/โมเดล 3D เพิ่มเติม",
+      "imagesTitle": "รูปภาพเพิ่มเติม",
+      "modelsTitle": "โมเดล 3D เพิ่มเติม",
+      "empty": "ยังไม่มีไฟล์",
+      "loading": "กำลังโหลด..."
+    },
+    "optionGroups": {
+      "title": "กลุ่มตัวเลือก",
+      "addButton": "เพิ่มกลุ่มตัวเลือก",
+      "addTitle": "เพิ่มกลุ่มตัวเลือกใหม่",
+      "editTitle": "แก้ไขกลุ่มตัวเลือก",
+      "loading": "กำลังโหลด...",
+      "saving": "กำลังบันทึก...",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "cancel": "ยกเลิก",
+      "fields": {
+        "name": "ชื่อกลุ่มตัวเลือก",
+        "sortOrder": "ลำดับ",
+        "kind": "ประเภทกลุ่ม"
+      },
+      "kind": {
+        "WHOLE_PIECE": "เลือกได้ 1 แบบ (ทั้งเส้น เช่น สาย)",
+        "BEAD_CATALOG": "แคตตาล็อกลูกปัด (เลือกอิสระต่อตำแหน่ง)",
+        "SIZE": "ไซส์ (กำหนดจำนวนลูกปัด)"
+      }
+    },
+    "options": {
+      "addButton": "เพิ่มตัวเลือก",
+      "addTitle": "เพิ่มตัวเลือกใหม่",
+      "editTitle": "แก้ไขตัวเลือก",
+      "saving": "กำลังบันทึก...",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "cancel": "ยกเลิก",
+      "fields": {
+        "label": "ชื่อตัวเลือก",
+        "priceDelta": "ราคาเพิ่ม",
+        "meshRef": "ชื่อ mesh/material ใน 3D model",
+        "beadCount": "จำนวนลูกปัด",
+        "stockQuantity": "จำนวนคงเหลือในสต็อก"
+      },
+      "beadCountLabel": "{count} เม็ด",
+      "stockLabel": "สต็อก: {stock}"
+    }
+  },
+  "inventory": {
+    "title": "คลังสินค้า",
+    "addButton": "เพิ่มรายการสต็อก",
+    "addTitle": "เพิ่มรายการสต็อกใหม่",
+    "editTitle": "แก้ไขรายการสต็อก",
+    "backToList": "กลับไปหน้าคลังสินค้า",
+    "itemCount": "{count} รายการ",
+    "unlinked": "ไม่เชื่อมกับตัวเลือกใด",
+    "empty": "ยังไม่มีรายการสต็อก",
+    "loading": "กำลังโหลด...",
+    "saving": "กำลังบันทึก...",
+    "save": "บันทึก",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "cancel": "ยกเลิก",
+    "confirmDeleteTitle": "ยืนยันการลบรายการสต็อก",
+    "confirmDeleteDescription": "ต้องการลบ \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+    "columns": {
+      "name": "ชื่อวัสดุ",
+      "stock": "จำนวนคงเหลือ",
+      "linkedOption": "เชื่อมกับตัวเลือก"
+    },
+    "fields": {
+      "name": "ชื่อวัสดุ",
+      "stock": "จำนวนคงเหลือ"
+    }
+  },
+  "orders": {
+    "title": "ออร์เดอร์",
+    "searchPlaceholder": "ค้นหาจากอีเมล/ชื่อลูกค้า/หมายเลขออร์เดอร์",
+    "empty": "ยังไม่มีออร์เดอร์",
+    "loading": "กำลังโหลด...",
+    "view": "ดูรายละเอียด",
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "totalCount": "ทั้งหมด {count} รายการ",
+    "backToList": "กลับไปหน้ารายการออร์เดอร์",
+    "detailTitle": "รายละเอียดออร์เดอร์",
+    "notFound": "ไม่พบออร์เดอร์นี้",
+    "saveStatus": "บันทึกสถานะ",
+    "saving": "กำลังบันทึก...",
+    "customer": "ลูกค้า",
+    "shippingAddress": "ที่อยู่จัดส่ง",
+    "items": "รายการสินค้า",
+    "quantity": "จำนวน",
+    "customization": "ตัวเลือกที่เลือก",
+    "size": "ขนาด",
+    "cord": "สาย",
+    "beadCountLabel": "{count} เม็ด",
+    "showAllBeads": "ดูรายละเอียดเม็ดทั้งหมด",
+    "deletedOption": "ตัวเลือกที่ถูกลบ",
+    "total": "ราคารวม",
+    "columns": {
+      "id": "หมายเลขออร์เดอร์",
+      "customer": "ลูกค้า",
+      "items": "จำนวนรายการ",
+      "total": "ราคารวม",
+      "status": "สถานะ",
+      "createdAt": "วันที่สั่งซื้อ"
+    },
+    "status": {
+      "pending_payment": "รอชำระเงิน",
+      "paid": "ชำระเงินแล้ว",
+      "pending_review": "รอตรวจสอบ",
+      "in_production": "กำลังผลิต",
+      "shipped": "จัดส่งแล้ว",
+      "completed": "สำเร็จ",
+      "cancelled": "ยกเลิก"
+    }
+  }
+}

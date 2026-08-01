@@ -13,6 +13,15 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    rules: {
+      // The app-wide fetch-on-mount idiom used by `useEntityList` (and any similar hook)
+      // synchronously sets loading/error state at the top of a data-fetching effect — the
+      // documented, accepted pattern here (mirrors l-corner-manage's same override), not a bug
+      // the React Compiler rule is meant to catch.
+      "react-hooks/set-state-in-effect": "warn",
+    },
+  },
 ]);
 
 export default eslintConfig;

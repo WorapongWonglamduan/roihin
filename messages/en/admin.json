@@ -1,0 +1,190 @@
+{
+  "login": {
+    "title": "Roihin Admin",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "invalidCredentials": "Invalid email or password",
+    "demoHint": "Demo account: admin@roihin.local / password123"
+  },
+  "themePicker": {
+    "title": "Theme color",
+    "trigger": "Change theme color",
+    "custom": "Custom",
+    "customPlaceholder": "#6366f1"
+  },
+  "nav": {
+    "appName": "Roihin Admin",
+    "openMenu": "Open menu",
+    "language": "Change language",
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "inventory": "Inventory",
+    "orders": "Orders",
+    "logout": "Log out"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {name}",
+    "quickActions": {
+      "products": "Manage products, pricing, and options",
+      "orders": "View and update customer order status"
+    },
+    "permissionsTitle": "Your permissions"
+  },
+  "products": {
+    "title": "Products",
+    "addButton": "Add product",
+    "addTitle": "Add new product",
+    "editTitle": "Edit product",
+    "backToList": "Back to products",
+    "searchPlaceholder": "Search by slug",
+    "itemCount": "{count} items",
+    "empty": "No products yet",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "active": "Active",
+    "inactive": "Inactive",
+    "confirmDeleteTitle": "Confirm delete",
+    "confirmDeleteDescription": "Delete product \"{name}\"? This cannot be undone.",
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "price": "Price",
+      "status": "Status"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "Slug",
+      "description": "Description",
+      "basePrice": "Base price",
+      "modelUrl": "3D model file (.glb)",
+      "coverImageUrl": "Cover image",
+      "isActive": "Active",
+      "stockQuantity": "Stock quantity (leave blank if you don't want to track stock)"
+    },
+    "media": {
+      "title": "Additional images/3D models",
+      "imagesTitle": "Additional images",
+      "modelsTitle": "Additional 3D models",
+      "empty": "No files yet",
+      "loading": "Loading..."
+    },
+    "optionGroups": {
+      "title": "Option groups",
+      "addButton": "Add option group",
+      "addTitle": "Add new option group",
+      "editTitle": "Edit option group",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "fields": {
+        "name": "Option group name",
+        "sortOrder": "Sort order",
+        "kind": "Group type"
+      },
+      "kind": {
+        "WHOLE_PIECE": "Single choice (whole piece, e.g. cord)",
+        "BEAD_CATALOG": "Bead catalog (freely assigned per position)",
+        "SIZE": "Size (sets bead count)"
+      }
+    },
+    "options": {
+      "addButton": "Add option",
+      "addTitle": "Add new option",
+      "editTitle": "Edit option",
+      "saving": "Saving...",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "fields": {
+        "label": "Option label",
+        "priceDelta": "Price delta",
+        "meshRef": "Mesh/material name in the 3D model",
+        "beadCount": "Bead count",
+        "stockQuantity": "Stock quantity"
+      },
+      "beadCountLabel": "{count} beads",
+      "stockLabel": "Stock: {stock}"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "addButton": "Add inventory item",
+    "addTitle": "Add new inventory item",
+    "editTitle": "Edit inventory item",
+    "backToList": "Back to inventory",
+    "itemCount": "{count} items",
+    "unlinked": "Not linked to any option",
+    "empty": "No inventory items yet",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "confirmDeleteTitle": "Delete inventory item",
+    "confirmDeleteDescription": "Delete \"{name}\"? This action cannot be undone.",
+    "columns": {
+      "name": "Material name",
+      "stock": "Stock",
+      "linkedOption": "Linked option"
+    },
+    "fields": {
+      "name": "Material name",
+      "stock": "Stock"
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "searchPlaceholder": "Search by customer email/name/order id",
+    "empty": "No orders yet",
+    "loading": "Loading...",
+    "view": "View",
+    "previous": "Previous",
+    "next": "Next",
+    "totalCount": "{count} total",
+    "backToList": "Back to orders",
+    "detailTitle": "Order detail",
+    "notFound": "Order not found",
+    "saveStatus": "Save status",
+    "saving": "Saving...",
+    "customer": "Customer",
+    "shippingAddress": "Shipping address",
+    "items": "Items",
+    "quantity": "Quantity",
+    "customization": "Selected options",
+    "size": "Size",
+    "cord": "Cord",
+    "beadCountLabel": "{count} beads",
+    "showAllBeads": "View all bead details",
+    "deletedOption": "Deleted option",
+    "total": "Total",
+    "columns": {
+      "id": "Order ID",
+      "customer": "Customer",
+      "items": "Items",
+      "total": "Total",
+      "status": "Status",
+      "createdAt": "Placed at"
+    },
+    "status": {
+      "pending_payment": "Pending payment",
+      "paid": "Paid",
+      "pending_review": "Pending review",
+      "in_production": "In production",
+      "shipped": "Shipped",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  }
+}

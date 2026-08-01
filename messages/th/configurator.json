@@ -1,0 +1,14 @@
+{
+  "loading": "กำลังโหลด...",
+  "notFound": "ไม่พบสินค้านี้",
+  "total": "ราคารวม",
+  "captureSnapshot": "บันทึกภาพตัวอย่าง",
+  "addToCart": "เพิ่มลงตะกร้า",
+  "beadCountSuffix": "{count} เม็ด",
+  "beadPosition": "เม็ดที่ {index}",
+  "editingBead": "แต่งเม็ดที่ {index}",
+  "selectBeadHint": "แตะเม็ดด้านบนหรือในภาพ 3D เพื่อเริ่มแต่ง",
+  "applyToAll": "ใช้กับทุกเม็ด",
+  "stockShortageTitle": "วัสดุบางชิ้นมีไม่พอ",
+  "stockShortageLine": "{label}: เหลือ {available}, ต้องการ {requested}"
+}
