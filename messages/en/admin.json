@@ -52,6 +52,7 @@
     "inactive": "Inactive",
     "confirmDeleteTitle": "Confirm delete",
     "confirmDeleteDescription": "Delete product \"{name}\"? This cannot be undone.",
+    "stockTrackedViaOptionsNote": "This product's stock is tracked per option below, not here.",
     "columns": {
       "name": "Name",
       "slug": "Slug",
@@ -63,17 +64,22 @@
       "slug": "Slug",
       "description": "Description",
       "basePrice": "Base price",
-      "modelUrl": "3D model file (.glb)",
-      "coverImageUrl": "Cover image",
       "isActive": "Active",
-      "stockQuantity": "Stock quantity (leave blank if you don't want to track stock)"
+      "requiresModel": "Requires a 3D model",
+      "stockQuantity": "Stock quantity"
     },
     "media": {
-      "title": "Additional images/3D models",
-      "imagesTitle": "Additional images",
-      "modelsTitle": "Additional 3D models",
+      "title": "Images / 3D models",
+      "imagesTitle": "Images",
+      "modelsTitle": "3D models",
       "empty": "No files yet",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "setPrimary": "Set as primary",
+      "primaryBadge": "Primary",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "confirmDeleteTitle": "Confirm delete",
+      "confirmDeleteDescription": "Delete this file? This cannot be undone."
     },
     "optionGroups": {
       "title": "Option groups",
@@ -86,6 +92,8 @@
       "edit": "Edit",
       "delete": "Delete",
       "cancel": "Cancel",
+      "confirmDeleteTitle": "Confirm delete",
+      "confirmDeleteDescription": "Delete \"{name}\"? This cannot be undone.",
       "fields": {
         "name": "Option group name",
         "sortOrder": "Sort order",

@@ -28,7 +28,7 @@ export function BeadSelector({ beads, selectedIndex, onSelect }: BeadSelectorPro
           aria-label={t("beadPosition", { index: index + 1 })}
           aria-pressed={selectedIndex === index}
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-medium text-white ring-2 ring-offset-2 ring-offset-background transition-all",
+            "flex size-11 shrink-0 items-center justify-center rounded-full text-[10px] font-medium text-white ring-2 ring-offset-2 ring-offset-background transition-all",
             selectedIndex === index ? "scale-110 ring-foreground" : "ring-transparent hover:ring-border",
           )}
           style={{ backgroundColor: bead.color }}

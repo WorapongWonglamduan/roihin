@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { formatCurrency } from "@/lib/format-currency";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -102,7 +103,7 @@ export function OrdersList() {
                           </div>
                         </TableCell>
                         <TableCell>{order.items.length}</TableCell>
-                        <TableCell>{order.totalPrice}</TableCell>
+                        <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
                         <TableCell>
                           <Badge variant={STATUS_BADGE_VARIANT[order.status] ?? "secondary"}>
                             {t(`status.${order.status}`)}
@@ -149,7 +150,12 @@ export function OrdersList() {
               >
                 {t("previous")}
               </Button>
-              <Button variant="outline" size="sm" onClick={() => pagination.setPage(pagination.page + 1)}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagination.page * pagination.limit >= pagination.total}
+                onClick={() => pagination.setPage(pagination.page + 1)}
+              >
                 {t("next")}
               </Button>
             </div>

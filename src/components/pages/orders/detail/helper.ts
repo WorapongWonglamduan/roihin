@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import type { ProductCustomization } from "@/lib/customization/types";
 import type { OptionGroupKind } from "@/generated/prisma/enums";
 
@@ -33,6 +35,7 @@ export interface OrderDetail {
 }
 
 export function useOrderDetailPage(orderId: string) {
+  const tCommon = useTranslations("common");
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [status, setStatus] = useState("");
@@ -69,6 +72,7 @@ export function useOrderDetailPage(orderId: string) {
         throw new Error(body.message ?? `Failed (${res.status})`);
       }
       load();
+      toast.success(tCommon("toast.saved"));
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Unknown error");
     } finally {

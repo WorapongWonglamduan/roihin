@@ -49,7 +49,7 @@ export function ColorSwatchPicker({
                 aria-label={getLocalizedField(option.labelI18n, locale)}
                 aria-pressed={isCurrent}
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-background transition-all disabled:cursor-not-allowed disabled:opacity-40",
+                  "flex size-11 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-background transition-all disabled:cursor-not-allowed disabled:opacity-40",
                   isCurrent ? "ring-foreground" : "ring-transparent hover:ring-border",
                 )}
                 style={{ backgroundColor: stringToColor(option.meshRef ?? option.id) }}
@@ -61,9 +61,9 @@ export function ColorSwatchPicker({
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size="sm"
                 disabled={disabled}
-                className="h-5 px-1 text-[10px]"
+                className="text-[10px]"
                 onClick={() => onApplyToAll(option.id)}
               >
                 {t("applyToAll")}

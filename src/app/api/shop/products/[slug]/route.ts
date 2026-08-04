@@ -11,6 +11,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
         orderBy: { sortOrder: "asc" },
         include: { options: true },
       },
+      media: true,
     },
   });
 

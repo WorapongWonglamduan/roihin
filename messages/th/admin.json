@@ -52,6 +52,7 @@
     "inactive": "ปิดขาย",
     "confirmDeleteTitle": "ยืนยันการลบสินค้า",
     "confirmDeleteDescription": "ต้องการลบสินค้า \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+    "stockTrackedViaOptionsNote": "สต็อกของสินค้านี้ถูกติดตามแยกเป็นรายตัวเลือก (option) ด้านล่างแล้ว ไม่ใช่ที่นี่",
     "columns": {
       "name": "ชื่อสินค้า",
       "slug": "Slug",
@@ -63,17 +64,22 @@
       "slug": "Slug",
       "description": "คำอธิบาย",
       "basePrice": "ราคาเริ่มต้น",
-      "modelUrl": "ไฟล์ 3D model (.glb)",
-      "coverImageUrl": "รูปหน้าปก",
       "isActive": "เปิดขาย",
-      "stockQuantity": "จำนวนคงเหลือในสต็อก (เว้นว่างหากไม่ต้องการติดตามสต็อก)"
+      "requiresModel": "ต้องการโมเดล 3D",
+      "stockQuantity": "จำนวนคงเหลือในสต็อก"
     },
     "media": {
-      "title": "รูปภาพ/โมเดล 3D เพิ่มเติม",
-      "imagesTitle": "รูปภาพเพิ่มเติม",
-      "modelsTitle": "โมเดล 3D เพิ่มเติม",
+      "title": "รูปภาพ/โมเดล 3D",
+      "imagesTitle": "รูปภาพ",
+      "modelsTitle": "โมเดล 3D",
       "empty": "ยังไม่มีไฟล์",
-      "loading": "กำลังโหลด..."
+      "loading": "กำลังโหลด...",
+      "setPrimary": "ตั้งเป็นรูปหลัก",
+      "primaryBadge": "รูปหลัก",
+      "cancel": "ยกเลิก",
+      "delete": "ลบ",
+      "confirmDeleteTitle": "ยืนยันการลบ",
+      "confirmDeleteDescription": "ต้องการลบไฟล์นี้ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้"
     },
     "optionGroups": {
       "title": "กลุ่มตัวเลือก",
@@ -86,6 +92,8 @@
       "edit": "แก้ไข",
       "delete": "ลบ",
       "cancel": "ยกเลิก",
+      "confirmDeleteTitle": "ยืนยันการลบ",
+      "confirmDeleteDescription": "ต้องการลบ \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
       "fields": {
         "name": "ชื่อกลุ่มตัวเลือก",
         "sortOrder": "ลำดับ",

@@ -14,7 +14,10 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
 
-  const group = await prisma.optionGroup.findUnique({ where: { id: body.optionGroupId } });
+  const group = await prisma.optionGroup.findUnique({
+    where: { id: body.optionGroupId },
+    include: { product: true },
+  });
   if (!group) {
     return NextResponse.json({ message: "Option group not found" }, { status: 400 });
   }
@@ -34,6 +37,14 @@ export async function POST(req: NextRequest) {
         data: { nameI18n: body.labelI18n, stock: Math.max(0, Math.floor(Number(body.stockQuantity))) },
       });
       inventoryItemId = inventoryItem.id;
+    }
+
+    // Once a product gains its first material-bearing option, stock moves to being tracked
+    // per-option instead — drop the product's own InventoryItem (created mandatorily at product
+    // creation, before any options existed) so it isn't double-counted alongside the option's.
+    if (requiresStock && group.product.inventoryItemId) {
+      await tx.product.update({ where: { id: group.product.id }, data: { inventoryItemId: null } });
+      await tx.inventoryItem.delete({ where: { id: group.product.inventoryItemId } });
     }
 
     return tx.option.create({

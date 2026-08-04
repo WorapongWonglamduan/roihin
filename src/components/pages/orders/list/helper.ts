@@ -17,6 +17,6 @@ export function useOrdersListPage() {
   return {
     table: { items: list.items, isLoading: list.isLoading, error: list.error },
     filters: { search: list.search, setSearch: list.setSearch },
-    pagination: { page: list.page, setPage: list.setPage, total: list.total },
+    pagination: { page: list.page, setPage: list.setPage, total: list.total, limit: list.limit },
   };
 }

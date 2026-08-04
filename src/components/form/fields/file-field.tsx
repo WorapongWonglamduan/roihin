@@ -7,6 +7,7 @@ import { Upload } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { FileFieldConfig } from "@/components/form/field-config";
+import { resolveFieldErrorMessage } from "@/components/form/field-error-message";
 
 export function FileField({
   config,
@@ -57,6 +58,12 @@ export function FileField({
             accept={config.accept}
             disabled={isUploading}
             className="sr-only"
+            aria-invalid={Boolean(fieldState.error) || Boolean(uploadError)}
+            aria-describedby={
+              [uploadError && `${config.name}-upload-error`, fieldState.error && `${config.name}-error`]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             onChange={async (event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -82,8 +89,16 @@ export function FileField({
             }}
           />
 
-          {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
-          {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+          {uploadError && (
+            <p id={`${config.name}-upload-error`} className="text-sm text-destructive">
+              {uploadError}
+            </p>
+          )}
+          {fieldState.error && (
+            <p id={`${config.name}-error`} className="text-sm text-destructive">
+              {resolveFieldErrorMessage(fieldState.error, config, t)}
+            </p>
+          )}
 
           {field.value && (
             <Button

@@ -1,14 +1,29 @@
 import { buildDynamicSchema } from "@/components/form/build-schema";
 import type { FieldConfig } from "@/components/form/field-config";
+import { FIELD_TYPE } from "@/constants/field-types";
 
 export const registerFields: FieldConfig[] = [
-  { name: "name", type: "text", labelKey: "shop.register.nameLabel" },
-  { name: "email", type: "text", inputType: "email", labelKey: "shop.register.emailLabel", required: true },
-  { name: "password", type: "text", inputType: "password", labelKey: "shop.register.passwordLabel", required: true },
+  { name: "name", type: FIELD_TYPE.TEXT, labelKey: "shop.register.nameLabel" },
+  {
+    name: "email",
+    type: FIELD_TYPE.TEXT,
+    inputType: "email",
+    labelKey: "shop.register.emailLabel",
+    required: true,
+  },
+  {
+    name: "password",
+    type: FIELD_TYPE.TEXT,
+    inputType: "password",
+    autoComplete: "new-password",
+    labelKey: "shop.register.passwordLabel",
+    required: true,
+  },
   {
     name: "confirmPassword",
-    type: "text",
+    type: FIELD_TYPE.TEXT,
     inputType: "password",
+    autoComplete: "new-password",
     labelKey: "shop.register.confirmPasswordLabel",
     required: true,
   },

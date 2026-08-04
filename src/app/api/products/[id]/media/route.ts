@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ProductMediaKind } from "@/generated/prisma/enums";
 import { hasPermission } from "@/lib/permissions";
 import { PERMISSION } from "@/constants/permissions";
+import { createProductMedia } from "@/lib/products/media";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -37,14 +38,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ message: "url is required" }, { status: 400 });
   }
 
-  const last = await prisma.productMedia.findFirst({
-    where: { productId: id, kind: body.kind },
-    orderBy: { sortOrder: "desc" },
-  });
-
-  const media = await prisma.productMedia.create({
-    data: { productId: id, kind: body.kind, url: body.url, sortOrder: (last?.sortOrder ?? -1) + 1 },
-  });
+  const media = await prisma.$transaction((tx) => createProductMedia(tx, id, body.kind, body.url));
 
   return NextResponse.json(media, { status: 201 });
 }

@@ -49,10 +49,39 @@ export function CheckoutPage() {
   return (
     <form onSubmit={form.submit} className="mx-auto flex max-w-lg flex-1 flex-col gap-6 p-8">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+
+      <div className="flex flex-col gap-3 rounded-lg border p-4">
+        <h2 className="text-sm font-medium text-muted-foreground">{t("orderSummaryTitle")}</h2>
+        {cart.items.map((item) => (
+          <div key={item.id} className="flex items-center gap-3 border-t border-border/60 pt-3 first:border-t-0 first:pt-0">
+            {item.snapshotUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.snapshotUrl} alt={item.productName} className="h-14 w-14 shrink-0 rounded object-cover" />
+            )}
+            <div className="flex flex-1 flex-col gap-0.5">
+              <span className="text-sm font-medium">{item.productName}</span>
+              {(item.selections.size || item.selections.wholePiece.length > 0) && (
+                <span className="text-xs text-muted-foreground">
+                  {[item.selections.size?.label, ...item.selections.wholePiece.map((w) => w.label)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
+              <span className="text-xs text-muted-foreground">
+                {item.quantity} × {item.unitPrice.toLocaleString()}
+              </span>
+            </div>
+            <span className="text-sm font-medium">{(item.unitPrice * item.quantity).toLocaleString()}</span>
+          </div>
+        ))}
+      </div>
+
       <DynamicFormFields fields={shippingAddressFields} control={form.control} />
       {form.submitError && <p className="text-sm text-destructive">{form.submitError}</p>}
       <div className="flex items-center justify-between border-t pt-4">
-        <span className="text-lg font-semibold">{cart.total.toLocaleString()}</span>
+        <span className="text-lg font-semibold">
+          {t("total")}: {cart.total.toLocaleString()}
+        </span>
         <Button type="submit" disabled={form.isSubmitting}>
           {form.isSubmitting ? t("submitting") : t("submit")}
         </Button>

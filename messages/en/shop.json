@@ -10,6 +10,8 @@
     "noAccount": "Don't have an account?",
     "registerLink": "Sign up",
     "socialLinkBlocked": "This email may already be linked to another account. Try the method you originally used to log in.",
+    "socialAccessDenied": "Access was denied by the provider. Please try again or use a different sign-in method.",
+    "socialGenericError": "Something went wrong signing in with that provider. Please try again.",
     "google": "Continue with Google",
     "facebook": "Continue with Facebook",
     "line": "Continue with LINE"
@@ -61,6 +63,8 @@
   },
   "checkout": {
     "title": "Shipping details",
+    "orderSummaryTitle": "Your order",
+    "total": "Total",
     "recipientName": "Recipient name",
     "phone": "Phone number",
     "addressLine": "Address",

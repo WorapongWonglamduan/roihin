@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { Button } from "@/components/ui/button";
 import { DynamicFormFields } from "@/components/form/dynamic-form-fields";
@@ -31,6 +32,7 @@ interface OptionDialogProps {
 
 export function OptionDialog({ open, onOpenChange, groupId, groupKind, option, onSaved }: OptionDialogProps) {
   const t = useTranslations("admin.products.options");
+  const tCommon = useTranslations("common");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -76,6 +78,7 @@ export function OptionDialog({ open, onOpenChange, groupId, groupKind, option, o
       }
       onOpenChange(false);
       onSaved();
+      toast.success(tCommon("toast.saved"));
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Unknown error");
     } finally {

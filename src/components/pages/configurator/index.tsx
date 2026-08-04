@@ -12,6 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getLocalizedField } from "@/lib/i18n/content";
 import { stringToColor } from "@/lib/color";
 import type { StockShortage } from "@/lib/inventory/stock";
+import { ProductMediaKind } from "@/generated/prisma/enums";
 import { useConfigurator } from "./helper";
 
 export function ProductConfigurator({ slug }: { slug: string }) {
@@ -23,6 +24,7 @@ export function ProductConfigurator({ slug }: { slug: string }) {
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const [stockShortages, setStockShortages] = useState<StockShortage[] | null>(null);
   const [isCheckingStock, setIsCheckingStock] = useState(false);
+  const [addToCartError, setAddToCartError] = useState<string | null>(null);
 
   if (productQuery.isLoading) return <p className="p-8 text-sm text-muted-foreground">{t("loading")}</p>;
   if (productQuery.notFound || !productQuery.product) {
@@ -30,6 +32,9 @@ export function ProductConfigurator({ slug }: { slug: string }) {
   }
 
   const product = productQuery.product;
+  const primaryImageUrl = product.media.find(
+    (item) => item.kind === ProductMediaKind.IMAGE && item.isPrimary,
+  )?.url;
   const currentBeadOptionId =
     configurator.selectedBeadIndex !== null ? (configurator.beads[configurator.selectedBeadIndex] ?? null) : null;
 
@@ -44,6 +49,7 @@ export function ProductConfigurator({ slug }: { slug: string }) {
 
   async function handleAddToCart() {
     setStockShortages(null);
+    setAddToCartError(null);
     setIsCheckingStock(true);
     try {
       const customization = {
@@ -57,10 +63,11 @@ export function ProductConfigurator({ slug }: { slug: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ customization, quantity: 1 }),
       });
+      if (!res.ok) throw new Error(`Failed (${res.status})`);
       const result = await res.json();
 
       if (!result.ok) {
-        setStockShortages(result.shortages);
+        setStockShortages(result.shortages ?? []);
         return;
       }
 
@@ -94,6 +101,8 @@ export function ProductConfigurator({ slug }: { slug: string }) {
       });
 
       router.push("/cart");
+    } catch {
+      setAddToCartError(t("addToCartError"));
     } finally {
       setIsCheckingStock(false);
     }
@@ -108,7 +117,9 @@ export function ProductConfigurator({ slug }: { slug: string }) {
           selectedBeadIndex={scene.selectedBeadIndex}
           onSelectBead={configurator.selectBeadForEditing}
           onCanvasReady={setCanvasEl}
-          fallbackImageUrl={product.coverImageUrl ?? undefined}
+          fallbackImageUrl={primaryImageUrl}
+          fallbackImageAlt={getLocalizedField(product.nameI18n, locale)}
+          forceFallback={!product.requiresModel}
         />
       </div>
 
@@ -184,8 +195,9 @@ export function ProductConfigurator({ slug }: { slug: string }) {
               </ul>
             </div>
           )}
+          {addToCartError && <p className="text-sm text-destructive">{addToCartError}</p>}
           <Button onClick={handleAddToCart} disabled={isCheckingStock}>
-            {t("addToCart")}
+            {isCheckingStock ? t("addingToCart") : t("addToCart")}
           </Button>
         </div>
       </div>

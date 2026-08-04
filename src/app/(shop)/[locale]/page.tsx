@@ -14,6 +14,7 @@ export default async function Home() {
     where: { isActive: true },
     orderBy: { createdAt: "desc" },
     take: 6,
+    include: { media: { where: { isPrimary: true, kind: "IMAGE" } } },
   });
   const featuredProduct = products[0];
 
@@ -101,11 +102,11 @@ export default async function Home() {
                   size="sm"
                 >
                   <div className="relative aspect-square w-full overflow-hidden bg-muted">
-                    {product.coverImageUrl && (
+                    {product.media[0] && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={product.coverImageUrl}
-                        alt=""
+                        src={product.media[0].url}
+                        alt={getLocalizedField(product.nameI18n as Record<string, string>, locale)}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     )}

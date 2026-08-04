@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { useDisclosure } from "@/hooks/useDisclosure";
+import { getLocalizedField } from "@/lib/i18n/content";
 import type { OptionGroupKind } from "@/generated/prisma/enums";
 
 export interface OptionItem {
@@ -22,7 +25,11 @@ export interface OptionGroupItem {
   options: OptionItem[];
 }
 
+type PendingDelete = { kind: "group" | "option"; id: string; label: string };
+
 export function useProductOptionGroups(productId: string) {
+  const locale = useLocale();
+  const tCommon = useTranslations("common");
   const [groups, setGroups] = useState<OptionGroupItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -35,6 +42,10 @@ export function useProductOptionGroups(productId: string) {
     groupKind: OptionGroupKind;
     option: OptionItem | null;
   } | null>(null);
+
+  const deleteConfirmDialog = useDisclosure();
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
     setIsLoading(true);
@@ -58,9 +69,10 @@ export function useProductOptionGroups(productId: string) {
     groupDialog.open();
   }
 
-  async function deleteGroup(id: string) {
-    await fetch(`/api/option-groups/${id}`, { method: "DELETE" });
-    reload();
+  function requestDeleteGroup(group: OptionGroupItem) {
+    setDeleteError(null);
+    setPendingDelete({ kind: "group", id: group.id, label: getLocalizedField(group.nameI18n, locale) });
+    deleteConfirmDialog.open();
   }
 
   function openAddOption(groupId: string, groupKind: OptionGroupKind) {
@@ -73,16 +85,46 @@ export function useProductOptionGroups(productId: string) {
     optionDialog.open();
   }
 
-  async function deleteOption(id: string) {
-    await fetch(`/api/options/${id}`, { method: "DELETE" });
+  function requestDeleteOption(option: OptionItem) {
+    setDeleteError(null);
+    setPendingDelete({ kind: "option", id: option.id, label: getLocalizedField(option.labelI18n, locale) });
+    deleteConfirmDialog.open();
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    const endpoint =
+      pendingDelete.kind === "group" ? `/api/option-groups/${pendingDelete.id}` : `/api/options/${pendingDelete.id}`;
+    const res = await fetch(endpoint, { method: "DELETE" });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setDeleteError(body.message ?? `Failed to delete (${res.status})`);
+      return;
+    }
+    deleteConfirmDialog.close();
+    setPendingDelete(null);
     reload();
+    toast.success(tCommon("toast.deleted"));
+  }
+
+  function closeDeleteDialog() {
+    deleteConfirmDialog.close();
+    setPendingDelete(null);
+    setDeleteError(null);
   }
 
   return {
     list: { groups, isLoading, reload },
-    groupActions: { openAdd: openAddGroup, openEdit: openEditGroup, delete: deleteGroup },
+    groupActions: { openAdd: openAddGroup, openEdit: openEditGroup, delete: requestDeleteGroup },
     groupDialog: { open: groupDialog.isOpen, editing: editingGroup, onClose: groupDialog.close },
-    optionActions: { openAdd: openAddOption, openEdit: openEditOption, delete: deleteOption },
+    optionActions: { openAdd: openAddOption, openEdit: openEditOption, delete: requestDeleteOption },
     optionDialog: { open: optionDialog.isOpen, editing: editingOption, onClose: optionDialog.close },
+    deleteConfirmDialog: {
+      open: deleteConfirmDialog.isOpen,
+      pendingDelete,
+      deleteError,
+      onClose: closeDeleteDialog,
+      onConfirm: confirmDelete,
+    },
   };
 }

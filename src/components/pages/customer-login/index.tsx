@@ -16,18 +16,30 @@ const PROVIDER_LABEL_KEY: Record<string, string> = {
   [AUTH_PROVIDER.LINE]: "line",
 };
 
+// NextAuth redirects OAuth failures here as `?error=<code>` (pages.error points at this route —
+// see CLAUDE.md's Authentication section). Codes not listed fall back to a generic message
+// rather than collapsing everything into the account-linking message, which would actively
+// mislead a user whose failure had nothing to do with account linking (e.g. a provider outage).
+const SOCIAL_ERROR_MESSAGE_KEY: Record<string, string> = {
+  OAuthAccountNotLinked: "socialLinkBlocked",
+  AccessDenied: "socialAccessDenied",
+};
+
 export function CustomerLoginPage() {
   const t = useTranslations("shop.login");
   const searchParams = useSearchParams();
   const { control, submit, isSubmitting, submitError } = useCustomerLoginForm();
-  const hasSocialLinkError = searchParams.get("error") != null;
+  const socialErrorCode = searchParams.get("error");
+  const socialErrorMessage = socialErrorCode
+    ? t(SOCIAL_ERROR_MESSAGE_KEY[socialErrorCode] ?? "socialGenericError")
+    : null;
 
   return (
     <div className="flex flex-1 items-center justify-center bg-muted/30">
       <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border border-border bg-background p-8">
         <h1 className="mb-2 text-xl font-semibold text-foreground">{t("title")}</h1>
 
-        {hasSocialLinkError && <p className="text-sm text-destructive">{t("socialLinkBlocked")}</p>}
+        {socialErrorMessage && <p className="text-sm text-destructive">{socialErrorMessage}</p>}
 
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DynamicFormFields fields={loginFields} control={control} />

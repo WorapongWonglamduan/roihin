@@ -1,15 +1,14 @@
 "use client";
 
-import { Boxes, ChevronLeft, ChevronRight, LayoutDashboard, LogOut, Menu, Package, ShoppingCart } from "lucide-react";
-import { signOut, useSession } from "next-auth/react";
+import { Boxes, ChevronLeft, ChevronRight, LayoutDashboard, Menu, Package, ShoppingCart } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { hasPermission } from "@/lib/permissions";
 import { PERMISSION, type Permission } from "@/constants/permissions";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -18,8 +17,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { AdminThemePicker } from "./admin-theme-picker";
-import { AdminLanguageSwitcher } from "./admin-language-switcher";
 
 const NAV_ITEMS: Array<{
   href: string;
@@ -66,17 +63,10 @@ export function AdminSidebar() {
   const t = useTranslations("admin.nav");
   const { data: session } = useSession();
   const pathname = usePathname();
-  const router = useRouter();
 
   const navItems = NAV_ITEMS.filter(
     (item) => !item.permission || hasPermission(session, item.permission),
   );
-
-  async function handleLogout() {
-    await signOut({ redirect: false });
-    router.push("/admin/login");
-    router.refresh();
-  }
 
   return (
     <>
@@ -97,7 +87,7 @@ export function AdminSidebar() {
                 {navItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      isActive={pathname === item.href}
+                      isActive={pathname === item.href || pathname.startsWith(`${item.href}/`)}
                       tooltip={t(item.labelKey)}
                       render={<Link href={item.href} />}
                     >
@@ -110,27 +100,6 @@ export function AdminSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
-          {session?.user?.email && (
-            <div className="truncate px-2 py-1 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
-              {session.user.email}
-            </div>
-          )}
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <AdminLanguageSwitcher />
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <AdminThemePicker />
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip={t("logout")} onClick={handleLogout}>
-                <LogOut />
-                <span>{t("logout")}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
     </>
   );

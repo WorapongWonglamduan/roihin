@@ -24,6 +24,13 @@ export function useEntityList<T>({ endpoint, limit = 20 }: UseEntityListOptions)
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  // A stale page number combined with a new search term can otherwise land on an empty page,
+  // reading as "no results" when matches exist on page 1.
+  useEffect(() => {
+    setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch]);
+
   useEffect(() => {
     const controller = new AbortController();
     setIsLoading(true);
@@ -52,5 +59,5 @@ export function useEntityList<T>({ endpoint, limit = 20 }: UseEntityListOptions)
     return () => controller.abort();
   }, [endpoint, page, limit, debouncedSearch, reloadKey]);
 
-  return { items, total, page, setPage, search, setSearch, isLoading, error, reload };
+  return { items, total, page, setPage, limit, search, setSearch, isLoading, error, reload };
 }

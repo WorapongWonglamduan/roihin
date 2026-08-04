@@ -1,12 +1,25 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Images, Trash2, Upload } from "lucide-react";
+import { Images, Star, Trash2, Upload } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EntityDialog } from "@/components/ui/entity-dialog";
 import { ProductMediaKind } from "@/generated/prisma/enums";
-import { useProductMedia, type ProductMediaItem } from "./media-helper";
+import type { ProductMediaItem } from "./media-helper";
+
+export interface ProductMediaController {
+  images: ProductMediaItem[];
+  models: ProductMediaItem[];
+  isLoading: boolean;
+  isUploading: boolean;
+  uploadError: string | null;
+  upload: (kind: ProductMediaKind, file: File) => void;
+  remove: (mediaId: string) => void;
+  setPrimary: (mediaId: string) => void;
+}
 
 function MediaSection({
   title,
@@ -16,6 +29,7 @@ function MediaSection({
   isUploading,
   onUpload,
   onRemove,
+  onSetPrimary,
 }: {
   title: string;
   items: ProductMediaItem[];
@@ -24,6 +38,7 @@ function MediaSection({
   isUploading: boolean;
   onUpload: (kind: ProductMediaKind, file: File) => void;
   onRemove: (mediaId: string) => void;
+  onSetPrimary: (mediaId: string) => void;
 }) {
   const t = useTranslations("admin.products.media");
   const tCommon = useTranslations("common");
@@ -38,24 +53,50 @@ function MediaSection({
       <div className="flex flex-wrap gap-3">
         {items.map((item) =>
           kind === ProductMediaKind.IMAGE ? (
-            <div key={item.id} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.url} alt="" className="size-20 rounded-lg border object-cover" />
-              <Button
-                type="button"
-                variant="destructive"
-                size="icon-xs"
-                className="absolute -top-1.5 -right-1.5"
-                onClick={() => onRemove(item.id)}
-              >
-                <Trash2 />
-              </Button>
+            <div key={item.id} className="relative flex flex-col items-center gap-1.5">
+              <div className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.url}
+                  alt=""
+                  className={`size-20 rounded-lg border object-cover ${item.isPrimary ? "ring-2 ring-primary" : ""}`}
+                />
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon-xs"
+                  className="absolute -top-1.5 -right-1.5"
+                  onClick={() => onRemove(item.id)}
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+              {item.isPrimary ? (
+                <Badge variant="secondary" className="gap-1">
+                  <Star className="size-3" />
+                  {t("primaryBadge")}
+                </Badge>
+              ) : (
+                <Button type="button" variant="outline" size="sm" onClick={() => onSetPrimary(item.id)}>
+                  {t("setPrimary")}
+                </Button>
+              )}
             </div>
           ) : (
             <div key={item.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
               <a href={item.url} target="_blank" rel="noreferrer" className="max-w-48 truncate underline">
                 {item.url}
               </a>
+              {item.isPrimary ? (
+                <Badge variant="secondary" className="gap-1">
+                  <Star className="size-3" />
+                  {t("primaryBadge")}
+                </Badge>
+              ) : (
+                <Button type="button" variant="outline" size="sm" onClick={() => onSetPrimary(item.id)}>
+                  {t("setPrimary")}
+                </Button>
+              )}
               <Button type="button" variant="ghost" size="icon-xs" onClick={() => onRemove(item.id)}>
                 <Trash2 />
               </Button>
@@ -91,9 +132,16 @@ function MediaSection({
   );
 }
 
-export function ProductMediaManager({ productId }: { productId: string }) {
+export function ProductMediaManager({ media }: { media: ProductMediaController }) {
   const t = useTranslations("admin.products.media");
-  const { images, models, isLoading, isUploading, uploadError, upload, remove } = useProductMedia(productId);
+  const { images, models, isLoading, isUploading, uploadError, upload, remove, setPrimary } = media;
+  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
+
+  function confirmRemove() {
+    if (!pendingRemoveId) return;
+    remove(pendingRemoveId);
+    setPendingRemoveId(null);
+  }
 
   return (
     <Card>
@@ -118,7 +166,8 @@ export function ProductMediaManager({ productId }: { productId: string }) {
               accept="image/*"
               isUploading={isUploading}
               onUpload={upload}
-              onRemove={remove}
+              onRemove={setPendingRemoveId}
+              onSetPrimary={setPrimary}
             />
             <MediaSection
               title={t("modelsTitle")}
@@ -127,13 +176,33 @@ export function ProductMediaManager({ productId }: { productId: string }) {
               accept=".glb"
               isUploading={isUploading}
               onUpload={upload}
-              onRemove={remove}
+              onRemove={setPendingRemoveId}
+              onSetPrimary={setPrimary}
             />
           </>
         )}
 
         {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
       </CardContent>
+
+      <EntityDialog
+        open={pendingRemoveId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemoveId(null);
+        }}
+        title={t("confirmDeleteTitle")}
+        description={t("confirmDeleteDescription")}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPendingRemoveId(null)}>
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" onClick={confirmRemove}>
+              {t("delete")}
+            </Button>
+          </>
+        }
+      />
     </Card>
   );
 }

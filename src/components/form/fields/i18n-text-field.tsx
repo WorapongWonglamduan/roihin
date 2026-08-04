@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { locales } from "@/i18n/locales";
 import type { I18nTextFieldConfig } from "@/components/form/field-config";
+import { resolveFieldErrorMessage } from "@/components/form/field-error-message";
 
 export function I18nTextField({
   config,
@@ -53,7 +54,9 @@ export function I18nTextField({
                 </TabsContent>
               ))}
             </Tabs>
-            {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+            {fieldState.error && (
+              <p className="text-sm text-destructive">{resolveFieldErrorMessage(fieldState.error, config, t)}</p>
+            )}
           </div>
         );
       }}

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { TextFieldConfig } from "@/components/form/field-config";
+import { resolveFieldErrorMessage } from "@/components/form/field-error-message";
 
 export function TextField({
   config,
@@ -25,17 +26,31 @@ export function TextField({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={config.name}>{t(config.labelKey)}</Label>
           {config.type === "textarea" ? (
-            <Textarea id={config.name} {...field} value={field.value ?? ""} />
+            <Textarea
+              id={config.name}
+              aria-invalid={Boolean(fieldState.error)}
+              aria-describedby={fieldState.error ? `${config.name}-error` : undefined}
+              {...field}
+              value={field.value ?? ""}
+            />
           ) : (
             <Input
               id={config.name}
               type={config.inputType ?? "text"}
-              autoComplete={config.inputType === "password" ? "current-password" : config.inputType}
+              autoComplete={
+                config.autoComplete ?? (config.inputType === "password" ? "current-password" : config.inputType)
+              }
+              aria-invalid={Boolean(fieldState.error)}
+              aria-describedby={fieldState.error ? `${config.name}-error` : undefined}
               {...field}
               value={field.value ?? ""}
             />
           )}
-          {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+          {fieldState.error && (
+            <p id={`${config.name}-error`} className="text-sm text-destructive">
+              {resolveFieldErrorMessage(fieldState.error, config, t)}
+            </p>
+          )}
         </div>
       )}
     />

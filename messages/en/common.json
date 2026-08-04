@@ -9,5 +9,24 @@
   },
   "actions": "Actions",
   "upload": "Upload",
-  "uploading": "Uploading..."
+  "uploading": "Uploading...",
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "toast": {
+    "saved": "Saved successfully",
+    "deleted": "Deleted successfully",
+    "uploaded": "Uploaded successfully"
+  },
+  "validation": {
+    "required": "This field is required",
+    "requiredSelect": "Please select a value",
+    "requiredNumber": "Please enter a number",
+    "requiredImage": "Please upload an image",
+    "requiredFile": "Please upload a file",
+    "requiredI18nText": "At least one language must be filled in",
+    "invalidEmail": "Please enter a valid email",
+    "min": "Must be at least {min}"
+  }
 }

@@ -35,12 +35,24 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
-  const hasStockValue = body.stockQuantity !== undefined && body.stockQuantity !== null && body.stockQuantity !== "";
+  // A null inventoryItemId here only ever means one thing: this product already gained its first
+  // material-bearing option (see POST /api/options), which moved stock tracking to the per-option
+  // InventoryItems and cleared this one. Once that's happened, product-level stock no longer
+  // applies — stockQuantity in the request body (if any, e.g. a stale form value) is ignored, not
+  // validated, so editing other fields never re-creates or re-requires it.
+  const tracksStockViaOptions = existing.inventoryItemId === null;
+
+  if (!tracksStockViaOptions) {
+    const hasStockValue = body.stockQuantity !== undefined && body.stockQuantity !== null && body.stockQuantity !== "";
+    if (!hasStockValue || Number(body.stockQuantity) < 0) {
+      return NextResponse.json({ message: "This product requires a stock quantity." }, { status: 400 });
+    }
+  }
 
   const product = await prisma.$transaction(async (tx) => {
     let inventoryItemId = existing.inventoryItemId;
 
-    if (hasStockValue) {
+    if (!tracksStockViaOptions) {
       const stock = Math.max(0, Math.floor(Number(body.stockQuantity)));
       if (inventoryItemId) {
         await tx.inventoryItem.update({ where: { id: inventoryItemId }, data: { stock, nameI18n: body.nameI18n } });
@@ -57,8 +69,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         nameI18n: body.nameI18n,
         descriptionI18n: body.descriptionI18n ?? {},
         basePrice: body.basePrice,
-        modelUrl: body.modelUrl,
-        coverImageUrl: body.coverImageUrl || null,
+        requiresModel: body.requiresModel ?? true,
         isActive: body.isActive,
         inventoryItemId,
       },
@@ -78,6 +89,14 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const existing = await prisma.product.findUnique({ where: { id } });
   if (!existing) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
+  }
+
+  const orderItemCount = await prisma.orderItem.count({ where: { productId: id } });
+  if (orderItemCount > 0) {
+    return NextResponse.json(
+      { message: "Cannot delete a product that already has orders. Deactivate it instead." },
+      { status: 409 },
+    );
   }
 
   await prisma.$transaction(async (tx) => {

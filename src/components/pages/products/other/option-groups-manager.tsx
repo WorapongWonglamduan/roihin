@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLocalizedField } from "@/lib/i18n/content";
+import { formatCurrency } from "@/lib/format-currency";
 import { stringToColor } from "@/lib/color";
 import { OptionGroupKind } from "@/generated/prisma/enums";
+import { EntityDialog } from "@/components/ui/entity-dialog";
 import { useProductOptionGroups } from "./helper";
 import { OptionGroupDialog } from "./option-group-dialog";
 import { OptionDialog } from "./option-dialog";
@@ -22,7 +24,8 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
   const t = useTranslations("admin.products.optionGroups");
   const tOption = useTranslations("admin.products.options");
   const locale = useLocale();
-  const { list, groupActions, groupDialog, optionActions, optionDialog } = useProductOptionGroups(productId);
+  const { list, groupActions, groupDialog, optionActions, optionDialog, deleteConfirmDialog } =
+    useProductOptionGroups(productId);
 
   return (
     <Card>
@@ -61,7 +64,7 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
                   <Button variant="outline" size="sm" onClick={() => groupActions.openEdit(group)}>
                     {t("edit")}
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={() => groupActions.delete(group.id)}>
+                  <Button variant="destructive" size="sm" onClick={() => groupActions.delete(group)}>
                     {t("delete")}
                   </Button>
                 </div>
@@ -82,7 +85,7 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
                       )}
                       {getLocalizedField(option.labelI18n, locale)}
                       <span className="text-muted-foreground">
-                        +{option.priceDelta}
+                        +{formatCurrency(option.priceDelta)}
                         {option.meshRef ? ` · ${option.meshRef}` : ""}
                         {group.kind === OptionGroupKind.SIZE && option.beadCount
                           ? ` · ${tOption("beadCountLabel", { count: option.beadCount })}`
@@ -102,7 +105,7 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
                         variant="ghost"
                         size="xs"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => optionActions.delete(option.id)}
+                        onClick={() => optionActions.delete(option)}
                       >
                         {tOption("delete")}
                       </Button>
@@ -145,6 +148,30 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
           onSaved={list.reload}
         />
       )}
+
+      <EntityDialog
+        open={deleteConfirmDialog.open}
+        onOpenChange={(open) => {
+          if (!open) deleteConfirmDialog.onClose();
+        }}
+        title={t("confirmDeleteTitle")}
+        description={
+          deleteConfirmDialog.deleteError ??
+          (deleteConfirmDialog.pendingDelete
+            ? t("confirmDeleteDescription", { name: deleteConfirmDialog.pendingDelete.label })
+            : undefined)
+        }
+        footer={
+          <>
+            <Button variant="outline" onClick={deleteConfirmDialog.onClose}>
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" onClick={deleteConfirmDialog.onConfirm}>
+              {t("delete")}
+            </Button>
+          </>
+        }
+      />
     </Card>
   );
 }

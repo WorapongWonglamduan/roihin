@@ -1,11 +1,17 @@
 import type { z } from "zod";
 import { buildDynamicSchema } from "@/components/form/build-schema";
 import type { FieldConfig } from "@/components/form/field-config";
+import { FIELD_TYPE } from "@/constants/field-types";
 import { locales } from "@/i18n/locales";
 
 export const optionGroupFields: FieldConfig[] = [
-  { name: "nameI18n", type: "i18nText", labelKey: "admin.products.optionGroups.fields.name", required: true },
-  { name: "sortOrder", type: "number", labelKey: "admin.products.optionGroups.fields.sortOrder" },
+  {
+    name: "nameI18n",
+    type: FIELD_TYPE.I18N_TEXT,
+    labelKey: "admin.products.optionGroups.fields.name",
+    required: true,
+  },
+  { name: "sortOrder", type: FIELD_TYPE.NUMBER, labelKey: "admin.products.optionGroups.fields.sortOrder" },
 ];
 
 // Edit mode: kind is immutable after creation (see OptionGroupKind in schema.prisma), so the
@@ -26,7 +32,7 @@ export function getOptionGroupCreateFields(kindOptions: { value: string; label: 
     ...optionGroupFields,
     {
       name: "kind",
-      type: "select",
+      type: FIELD_TYPE.SELECT,
       labelKey: "admin.products.optionGroups.fields.kind",
       required: true,
       options: kindOptions,
@@ -45,16 +51,21 @@ export const optionGroupCreateDefaultValues: OptionGroupCreateFormValues = {
 };
 
 export const optionFields: FieldConfig[] = [
-  { name: "labelI18n", type: "i18nText", labelKey: "admin.products.options.fields.label", required: true },
-  { name: "priceDelta", type: "number", labelKey: "admin.products.options.fields.priceDelta" },
-  { name: "meshRef", type: "text", labelKey: "admin.products.options.fields.meshRef" },
+  {
+    name: "labelI18n",
+    type: FIELD_TYPE.I18N_TEXT,
+    labelKey: "admin.products.options.fields.label",
+    required: true,
+  },
+  { name: "priceDelta", type: FIELD_TYPE.NUMBER, labelKey: "admin.products.options.fields.priceDelta" },
+  { name: "meshRef", type: FIELD_TYPE.TEXT, labelKey: "admin.products.options.fields.meshRef" },
   // BEAD_CATALOG/WHOLE_PIECE options represent real physical materials, so a stock quantity is
   // mandatory — the server auto-creates (or updates) the linked InventoryItem from this value,
   // no manual pre-creation/selection needed. sizeOptionFields below overrides this back to
   // optional for SIZE-kind options (a wrist-size preset, not a material itself).
   {
     name: "stockQuantity",
-    type: "number",
+    type: FIELD_TYPE.NUMBER,
     labelKey: "admin.products.options.fields.stockQuantity",
     required: true,
     min: 0,
@@ -76,7 +87,13 @@ export const optionDefaultValues: OptionFormValues = {
 // unlike the shared optionFields it otherwise derives from.
 export const sizeOptionFields: FieldConfig[] = [
   ...optionFields.map((field) => (field.name === "stockQuantity" ? { ...field, required: false } : field)),
-  { name: "beadCount", type: "number", labelKey: "admin.products.options.fields.beadCount", required: true, min: 1 },
+  {
+    name: "beadCount",
+    type: FIELD_TYPE.NUMBER,
+    labelKey: "admin.products.options.fields.beadCount",
+    required: true,
+    min: 1,
+  },
 ];
 
 export const sizeOptionSchema = buildDynamicSchema(sizeOptionFields);

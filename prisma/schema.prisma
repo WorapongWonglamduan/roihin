@@ -70,10 +70,16 @@ model Product {
   nameI18n        Json // { th: "...", en: "..." }
   descriptionI18n Json
   basePrice       Decimal        @db.Decimal(10, 2)
-  modelUrl        String // .glb asset URL
-  coverImageUrl   String?
+  // Admin-controlled per product, independent of whether it has customization Options — some
+  // option-based products still don't need a 3D model. Drives the customize page's decision to
+  // render the configurator canvas vs. always falling back to a static primary image (see
+  // ConfiguratorCanvas's `forceFallback` prop).
+  requiresModel   Boolean        @default(true)
   isActive        Boolean        @default(true)
-  inventoryItemId String?        @unique // for "plain" products with no customization options
+  inventoryItemId String?        @unique // every product gets one at creation (app-enforced, see
+  // POST /api/products); nullable here only to tolerate pre-existing rows from before this was
+  // required. Products with customization Options still keep this row — Options track stock
+  // per-material separately, additive to this one.
   inventoryItem   InventoryItem? @relation(fields: [inventoryItemId], references: [id])
   optionGroups    OptionGroup[]
   orderItems      OrderItem[]
@@ -87,14 +93,16 @@ enum ProductMediaKind {
   MODEL
 }
 
-// Additional images/models beyond the single primary coverImageUrl/modelUrl above — a gallery,
-// not a replacement. coverImageUrl/modelUrl stay the "primary" asset used by existing consumers
-// (landing grid card, configurator's no-WebGL fallback).
+// The full media list for a product — no separate "primary" scalar column on Product itself.
+// `isPrimary` marks the one used as the thumbnail/fallback image (kind IMAGE) or the one model
+// meant to load (kind MODEL); at most one primary per (productId, kind), enforced app-side in
+// src/lib/products/media.ts (mirrors the stock auto-clear pattern used for Option/InventoryItem).
 model ProductMedia {
   id        String           @id @default(cuid())
   productId String
   kind      ProductMediaKind
   url       String
+  isPrimary Boolean          @default(false)
   sortOrder Int              @default(0)
   product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt DateTime         @default(now())

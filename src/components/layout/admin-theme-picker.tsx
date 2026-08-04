@@ -60,19 +60,10 @@ export function AdminThemePicker() {
 
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            aria-label={t("trigger")}
-            className="w-full justify-start gap-2 px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2!"
-          />
-        }
-      >
+      <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label={t("trigger")} />}>
         <Palette className="size-4 shrink-0" />
-        <span className="group-data-[collapsible=icon]:hidden">{t("trigger")}</span>
       </PopoverTrigger>
-      <PopoverContent side="right" align="end" className="w-64">
+      <PopoverContent side="bottom" align="end" className="w-64">
         <p className="px-1 text-xs font-medium text-muted-foreground">{t("title")}</p>
         <div className="grid grid-cols-6 gap-2 p-1">
           {ADMIN_COLOR_THEME_OPTIONS.map((option) => (
@@ -87,7 +78,7 @@ export function AdminThemePicker() {
           <Swatch
             label={t("custom")}
             selected={colorTheme === "custom"}
-            style={colorTheme === "custom" ? { backgroundColor: customColor } : undefined}
+            style={{ backgroundColor: colorTheme === "custom" ? customColor : "var(--muted-foreground)" }}
             onClick={() => commitHex(hexInput)}
           >
             {colorTheme !== "custom" && <Pipette className="size-3.5" />}

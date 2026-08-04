@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useConfiguratorStore } from "@/stores/useConfiguratorStore";
 import { calculatePrice } from "@/lib/pricing/calculate-price";
 import { stringToColor } from "@/lib/color";
-import { OptionGroupKind } from "@/generated/prisma/enums";
+import { OptionGroupKind, ProductMediaKind } from "@/generated/prisma/enums";
 
 interface OptionItem {
   id: string;
@@ -22,14 +22,20 @@ interface OptionGroupItem {
   options: OptionItem[];
 }
 
+interface ProductMediaItem {
+  kind: ProductMediaKind;
+  url: string;
+  isPrimary: boolean;
+}
+
 interface ProductDetail {
   id: string;
   slug: string;
   nameI18n: Record<string, string>;
   descriptionI18n: Record<string, string>;
   basePrice: string;
-  modelUrl: string;
-  coverImageUrl: string | null;
+  requiresModel: boolean;
+  media: ProductMediaItem[];
   optionGroups: OptionGroupItem[];
 }
 

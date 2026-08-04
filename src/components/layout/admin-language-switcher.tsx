@@ -21,21 +21,10 @@ export function AdminLanguageSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            aria-label={t("language")}
-            className="w-full justify-start gap-2 px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2!"
-          />
-        }
-      >
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("language")} />}>
         <Globe className="size-4 shrink-0" />
-        <span className="group-data-[collapsible=icon]:hidden">
-          {LOCALE_LABEL[locale] ?? locale.toUpperCase()}
-        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="right">
+      <DropdownMenuContent align="end" side="bottom">
         {locales.map((value) => (
           <DropdownMenuItem key={value} onClick={() => router.replace(pathname, { locale: value })}>
             <span className="flex size-3.5 items-center justify-center">

@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { useEntityForm } from "@/hooks/useEntityForm";
 import { inventorySchema, inventoryDefaultValues } from "./config";
 
 export function useInventoryFormPage(inventoryId?: string) {
   const router = useRouter();
+  const tCommon = useTranslations("common");
   const [isLoadingInitial, setIsLoadingInitial] = useState(Boolean(inventoryId));
 
   const { form, submit, isSubmitting, submitError } = useEntityForm({
@@ -14,7 +17,10 @@ export function useInventoryFormPage(inventoryId?: string) {
     defaultValues: inventoryDefaultValues,
     endpoint: inventoryId ? `/api/inventory/${inventoryId}` : "/api/inventory",
     method: inventoryId ? "PATCH" : "POST",
-    onSuccess: () => router.push("/admin/inventory"),
+    onSuccess: () => {
+      toast.success(tCommon("toast.saved"));
+      router.push("/admin/inventory");
+    },
   });
 
   useEffect(() => {

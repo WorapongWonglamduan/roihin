@@ -4,6 +4,27 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/permissions";
 import { PERMISSION } from "@/constants/permissions";
+import { deleteProductMediaAndPromoteNext, setPrimaryProductMedia } from "@/lib/products/media";
+
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string; mediaId: string }> }) {
+  const session = await getServerSession(authOptions);
+  if (!hasPermission(session, PERMISSION.PRODUCTS_EDIT)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  const { id, mediaId } = await params;
+  const body = await req.json();
+  if (body.isPrimary !== true) {
+    return NextResponse.json({ message: "Only isPrimary: true is supported" }, { status: 400 });
+  }
+
+  const existing = await prisma.productMedia.findFirst({ where: { id: mediaId, productId: id } });
+  if (!existing) return NextResponse.json({ message: "Not found" }, { status: 404 });
+
+  await prisma.$transaction((tx) => setPrimaryProductMedia(tx, id, mediaId, existing.kind));
+
+  return NextResponse.json({ success: true });
+}
 
 export async function DELETE(
   _req: NextRequest,
@@ -15,7 +36,10 @@ export async function DELETE(
   }
 
   const { id, mediaId } = await params;
-  await prisma.productMedia.deleteMany({ where: { id: mediaId, productId: id } });
+  const existing = await prisma.productMedia.findFirst({ where: { id: mediaId, productId: id } });
+  if (!existing) return NextResponse.json({ success: true });
+
+  await prisma.$transaction((tx) => deleteProductMediaAndPromoteNext(tx, id, mediaId));
 
   return NextResponse.json({ success: true });
 }

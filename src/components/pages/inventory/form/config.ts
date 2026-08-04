@@ -1,11 +1,12 @@
 import type { z } from "zod";
 import { buildDynamicSchema } from "@/components/form/build-schema";
 import type { FieldConfig } from "@/components/form/field-config";
+import { FIELD_TYPE } from "@/constants/field-types";
 import { locales } from "@/i18n/locales";
 
 export const inventoryFields: FieldConfig[] = [
-  { name: "nameI18n", type: "i18nText", labelKey: "admin.inventory.fields.name", required: true },
-  { name: "stock", type: "number", labelKey: "admin.inventory.fields.stock", min: 0, required: true },
+  { name: "nameI18n", type: FIELD_TYPE.I18N_TEXT, labelKey: "admin.inventory.fields.name", required: true },
+  { name: "stock", type: FIELD_TYPE.NUMBER, labelKey: "admin.inventory.fields.stock", min: 0, required: true },
 ];
 
 export const inventorySchema = buildDynamicSchema(inventoryFields);

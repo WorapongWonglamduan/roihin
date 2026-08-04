@@ -9,6 +9,10 @@ interface UseEntityFormOptions<T extends FieldValues> {
   endpoint: string;
   method?: "POST" | "PATCH";
   onSuccess?: (data: unknown) => void;
+  // Applied to the validated form values right before JSON.stringify — an escape hatch for
+  // merging in data that isn't a real form field (e.g. products/form/helper.ts merging pending
+  // media into the create payload). Defaults to identity so every other caller is unaffected.
+  transformBody?: (values: T) => unknown;
 }
 
 export function useEntityForm<T extends FieldValues>({
@@ -17,6 +21,7 @@ export function useEntityForm<T extends FieldValues>({
   endpoint,
   method = "POST",
   onSuccess,
+  transformBody,
 }: UseEntityFormOptions<T>) {
   const form = useForm<T>({
     // zodResolver's overloads are tied to concrete Zod schema types and don't line up with an
@@ -35,7 +40,7 @@ export function useEntityForm<T extends FieldValues>({
       const res = await fetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(transformBody ? transformBody(values) : values),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));

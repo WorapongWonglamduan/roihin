@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OrderStatus, OptionGroupKind } from "@/generated/prisma/enums";
 import { getLocalizedField } from "@/lib/i18n/content";
+import { formatCurrency } from "@/lib/format-currency";
 import { stringToColor } from "@/lib/color";
 import { useOrderDetailPage, type OrderDetail } from "./helper";
 
@@ -153,7 +154,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 <div className="flex flex-1 flex-col gap-1 text-sm">
                   <span className="font-medium">{getLocalizedField(item.product.nameI18n, locale)}</span>
                   <span className="text-muted-foreground">
-                    {t("quantity")}: {item.quantity} × {item.unitPrice}
+                    {t("quantity")}: {item.quantity} × {formatCurrency(item.unitPrice)}
                   </span>
                   {resolved.sizeLabel && (
                     <span className="text-muted-foreground">
@@ -192,7 +193,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
             );
           })}
           <p className="border-t border-border/60 pt-4 text-right font-semibold">
-            {t("total")}: {order.totalPrice}
+            {t("total")}: {formatCurrency(order.totalPrice)}
           </p>
         </div>
       </SectionCard>

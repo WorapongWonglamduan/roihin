@@ -34,7 +34,7 @@ export function CartPage() {
           <div key={item.id} className="flex items-center gap-4 rounded-lg border p-4">
             {item.snapshotUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.snapshotUrl} alt="" className="h-20 w-20 rounded object-cover" />
+              <img src={item.snapshotUrl} alt={item.productName} className="h-20 w-20 rounded object-cover" />
             )}
             <div className="flex flex-1 flex-col gap-1">
               <span className="font-medium">{item.productName}</span>

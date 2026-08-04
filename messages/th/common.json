@@ -9,5 +9,24 @@
   },
   "actions": "การดำเนินการ",
   "upload": "อัปโหลด",
-  "uploading": "กำลังอัปโหลด..."
+  "uploading": "กำลังอัปโหลด...",
+  "pagination": {
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป"
+  },
+  "toast": {
+    "saved": "บันทึกสำเร็จ",
+    "deleted": "ลบสำเร็จ",
+    "uploaded": "อัปโหลดสำเร็จ"
+  },
+  "validation": {
+    "required": "กรุณากรอกข้อมูล",
+    "requiredSelect": "กรุณาเลือกข้อมูล",
+    "requiredNumber": "กรุณากรอกตัวเลข",
+    "requiredImage": "กรุณาอัปโหลดรูปภาพ",
+    "requiredFile": "กรุณาอัปโหลดไฟล์",
+    "requiredI18nText": "ต้องกรอกอย่างน้อยหนึ่งภาษา",
+    "invalidEmail": "กรุณากรอกอีเมลที่ถูกต้อง",
+    "min": "ต้องไม่น้อยกว่า {min}"
+  }
 }

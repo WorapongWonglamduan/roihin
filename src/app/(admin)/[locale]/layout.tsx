@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 import { AdminThemeSync } from "@/components/layout/admin-theme-sync";
 import "../../globals.css";
 
@@ -54,6 +55,7 @@ export default async function AdminLocaleLayout({
           <AuthSessionProvider>
             <AdminThemeSync />
             <TooltipProvider>{children}</TooltipProvider>
+            <Toaster />
           </AuthSessionProvider>
         </NextIntlClientProvider>
       </body>

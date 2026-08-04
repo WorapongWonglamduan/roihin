@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { NumberFieldConfig } from "@/components/form/field-config";
+import { resolveFieldErrorMessage } from "@/components/form/field-error-message";
 
 export function NumberField({
   config,
@@ -28,10 +29,16 @@ export function NumberField({
             type="number"
             min={config.min}
             step={config.step ?? "any"}
+            aria-invalid={Boolean(fieldState.error)}
+            aria-describedby={fieldState.error ? `${config.name}-error` : undefined}
             value={field.value ?? ""}
             onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))}
           />
-          {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+          {fieldState.error && (
+            <p id={`${config.name}-error`} className="text-sm text-destructive">
+              {resolveFieldErrorMessage(fieldState.error, config, t)}
+            </p>
+          )}
         </div>
       )}
     />

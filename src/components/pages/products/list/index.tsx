@@ -24,13 +24,14 @@ import {
 } from "@/components/ui/table";
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { getLocalizedField } from "@/lib/i18n/content";
+import { formatCurrency } from "@/lib/format-currency";
 import { useProductsListPage } from "./helper";
 
 export function ProductsList() {
   const t = useTranslations("admin.products");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const { table, filters, actions, dialog } = useProductsListPage();
+  const { table, filters, pagination, actions, dialog } = useProductsListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -42,7 +43,7 @@ export function ProductsList() {
             </div>
             <div>
               <CardTitle>{t("title")}</CardTitle>
-              <CardDescription>{t("itemCount", { count: table.items.length })}</CardDescription>
+              <CardDescription>{t("itemCount", { count: pagination.total })}</CardDescription>
             </div>
           </div>
           <CardAction>
@@ -93,7 +94,7 @@ export function ProductsList() {
                       <TableCell className="font-mono text-xs text-muted-foreground">
                         {product.slug}
                       </TableCell>
-                      <TableCell>{product.basePrice}</TableCell>
+                      <TableCell>{formatCurrency(product.basePrice)}</TableCell>
                       <TableCell>
                         <Badge variant={product.isActive ? "default" : "secondary"}>
                           {product.isActive ? t("active") : t("inactive")}
@@ -140,6 +141,28 @@ export function ProductsList() {
           </div>
 
           {table.error && <p className="text-sm text-destructive">{table.error}</p>}
+
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>{t("itemCount", { count: pagination.total })}</span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagination.page <= 1}
+                onClick={() => pagination.setPage(pagination.page - 1)}
+              >
+                {tCommon("pagination.previous")}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagination.page * pagination.limit >= pagination.total}
+                onClick={() => pagination.setPage(pagination.page + 1)}
+              >
+                {tCommon("pagination.next")}
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -149,7 +172,12 @@ export function ProductsList() {
           if (!open) dialog.onClose();
         }}
         title={t("confirmDeleteTitle")}
-        description={dialog.pendingDelete ? t("confirmDeleteDescription", { name: dialog.pendingDelete.slug }) : undefined}
+        description={
+          dialog.deleteError ??
+          (dialog.pendingDelete
+            ? t("confirmDeleteDescription", { name: getLocalizedField(dialog.pendingDelete.nameI18n, locale) })
+            : undefined)
+        }
         footer={
           <>
             <Button variant="outline" onClick={dialog.onClose}>

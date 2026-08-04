@@ -28,7 +28,7 @@ export function InventoryList() {
   const t = useTranslations("admin.inventory");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const { table, actions, dialog } = useInventoryListPage();
+  const { table, pagination, actions, dialog } = useInventoryListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -40,7 +40,7 @@ export function InventoryList() {
             </div>
             <div>
               <CardTitle>{t("title")}</CardTitle>
-              <CardDescription>{t("itemCount", { count: table.items.length })}</CardDescription>
+              <CardDescription>{t("itemCount", { count: pagination.total })}</CardDescription>
             </div>
           </div>
           <CardAction>
@@ -129,6 +129,28 @@ export function InventoryList() {
           </div>
 
           {table.error && <p className="text-sm text-destructive">{table.error}</p>}
+
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>{t("itemCount", { count: pagination.total })}</span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagination.page <= 1}
+                onClick={() => pagination.setPage(pagination.page - 1)}
+              >
+                {tCommon("pagination.previous")}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagination.page * pagination.limit >= pagination.total}
+                onClick={() => pagination.setPage(pagination.page + 1)}
+              >
+                {tCommon("pagination.next")}
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -139,9 +161,10 @@ export function InventoryList() {
         }}
         title={t("confirmDeleteTitle")}
         description={
-          dialog.pendingDelete
+          dialog.deleteError ??
+          (dialog.pendingDelete
             ? t("confirmDeleteDescription", { name: getLocalizedField(dialog.pendingDelete.nameI18n, locale) })
-            : undefined
+            : undefined)
         }
         footer={
           <>
