@@ -2,19 +2,19 @@
 
 import { useTranslations } from "next-intl";
 import { PackageOpen, Pencil, Truck } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ShipmentFormDialog } from "../other/shipment-form-dialog";
 import { useShipmentsListPage } from "./helper";
 
 export function ShipmentsList() {
   const t = useTranslations("admin.shipments");
   const tOrders = useTranslations("admin.orders");
   const tCommon = useTranslations("common");
-  const { table, pagination } = useShipmentsListPage();
+  const { table, pagination, actions, formDialog } = useShipmentsListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -74,7 +74,7 @@ export function ShipmentsList() {
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end">
-                          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={`/admin/shipments/edit/${order.id}`} />}>
+                          <Button variant="ghost" size="sm" onClick={() => actions.openEdit(order)}>
                             <Pencil />
                             {t("edit")}
                           </Button>
@@ -118,6 +118,15 @@ export function ShipmentsList() {
           </div>
         </CardContent>
       </Card>
+
+      <ShipmentFormDialog
+        open={formDialog.open}
+        onOpenChange={(open) => {
+          if (!open) formDialog.onClose();
+        }}
+        item={formDialog.editing}
+        onSaved={formDialog.onSaved}
+      />
     </div>
   );
 }

@@ -362,6 +362,7 @@
     "edit": "Manage",
     "save": "Save",
     "saving": "Saving...",
+    "cancel": "Cancel",
     "backToList": "Back to shipments",
     "editTitle": "Manage shipment {order}",
     "orderStatusLabel": "Order status",
