@@ -440,11 +440,21 @@ shape as a plain text field to the rest of the form/schema.
 
 ## Git workflow
 
+Confirmed against a real push + PR (`feature/product-manage-dialog` → `develop`,
+[#1](https://github.com/WorapongWonglamduan/roihin/pull/1)) — this is the actual process, not
+just a stated convention:
+
 - `main` — production.
 - `develop` — integration branch; feature branches (`feature/<name>`/`fix/<name>`) branch off
   `develop` and PR back into it.
 - `develop` → `main` is its own PR when ready to ship.
 - Write PR titles/descriptions in Thai.
-
-(Adjust this section if it doesn't match how this repo actually gets pushed/deployed once CI is
-set up — it's a starting convention, not verified against a deploy pipeline yet.)
+- `develop` didn't exist on `origin` until the first PR needed it as a base — earlier
+  "`Merge X into develop`" commits in the log were local merges, never pushed. Both `develop`
+  and each feature/fix branch now need `git push -u origin <branch>` before `gh pr create` can
+  target them; a feature branch merged locally-only won't have a PR to point to.
+- One commit per feature/fix branch (`feat: ...`/`fix: ...`, imperative summary + a body
+  explaining *why*, not what — see recent log for the established tone), left for GitHub to
+  squash/merge into `develop` via the PR rather than merging locally first.
+- `gh pr create --base develop --head <branch> --title "..." --body "..."` — title and body in
+  Thai; body follows the Summary + Test plan shape (see PR #1).
