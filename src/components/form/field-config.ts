@@ -1,4 +1,5 @@
 import { FIELD_TYPE } from "@/constants/field-types";
+import type { UploadPurpose } from "@/constants/upload-purpose";
 
 export interface BaseFieldConfig {
   name: string;
@@ -39,6 +40,9 @@ export interface I18nTextFieldConfig extends BaseFieldConfig {
 export interface FileFieldConfig extends BaseFieldConfig {
   type: typeof FIELD_TYPE.IMAGE | typeof FIELD_TYPE.FILE;
   accept?: string;
+  // Defaults to "media" (staff, products.edit) in the upload route — set to "payment-slip" for
+  // customer-facing uploads like the checkout payment slip.
+  purpose?: UploadPurpose;
 }
 
 export type FieldConfig =

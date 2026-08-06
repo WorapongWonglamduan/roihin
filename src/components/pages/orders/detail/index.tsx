@@ -1,15 +1,20 @@
 "use client";
 
+import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, MapPin, Package, User } from "lucide-react";
+import { ArrowLeft, MapPin, Package, Receipt, User } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { OrderStatus, OptionGroupKind } from "@/generated/prisma/enums";
 import { getLocalizedField } from "@/lib/i18n/content";
 import { formatCurrency } from "@/lib/format-currency";
 import { stringToColor } from "@/lib/color";
+import { hasPermission } from "@/lib/permissions";
+import { PERMISSION } from "@/constants/permissions";
 import { useOrderDetailPage, type OrderDetail } from "./helper";
 
 function resolveCustomization(
@@ -73,16 +78,97 @@ function SectionCard({
   );
 }
 
+function PaymentSection({
+  order,
+  canApprove,
+  paymentActions,
+  t,
+}: {
+  order: OrderDetail;
+  canApprove: boolean;
+  paymentActions: ReturnType<typeof useOrderDetailPage>["paymentActions"];
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const [isRejecting, setIsRejecting] = useState(false);
+  const [reason, setReason] = useState("");
+
+  if (!order.paymentSlipUrl && !order.paymentApprovedAt && !order.paymentRejectedReason) {
+    return (
+      <SectionCard icon={Receipt} title={t("payment.title")}>
+        <p className="text-sm text-muted-foreground">{t("payment.noSlipYet")}</p>
+      </SectionCard>
+    );
+  }
+
+  return (
+    <SectionCard icon={Receipt} title={t("payment.title")}>
+      {order.paymentSlipUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={order.paymentSlipUrl} alt="" className="max-h-64 w-fit rounded border object-contain" />
+      )}
+      {order.paymentApprovedAt && (
+        <p className="text-sm text-emerald-600">{t("payment.approvedAt", { date: new Date(order.paymentApprovedAt).toLocaleString() })}</p>
+      )}
+      {order.paymentRejectedReason && (
+        <p className="text-sm text-destructive">{t("payment.rejectedReason", { reason: order.paymentRejectedReason })}</p>
+      )}
+
+      {canApprove && order.status === "pending_payment" && order.paymentSlipUrl && (
+        <div className="flex flex-col gap-2 pt-2">
+          {isRejecting ? (
+            <>
+              <Textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder={t("payment.rejectReasonPlaceholder")}
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={paymentActions.isRejecting || !reason.trim()}
+                  onClick={async () => {
+                    await paymentActions.reject(reason);
+                    setIsRejecting(false);
+                    setReason("");
+                  }}
+                >
+                  {t("payment.confirmReject")}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setIsRejecting(false)}>
+                  {t("payment.cancel")}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="flex gap-2">
+              <Button size="sm" disabled={paymentActions.isApproving} onClick={paymentActions.approve}>
+                {paymentActions.isApproving ? t("payment.approving") : t("payment.approve")}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setIsRejecting(true)}>
+                {t("payment.reject")}
+              </Button>
+            </div>
+          )}
+          {paymentActions.error && <p className="text-sm text-destructive">{paymentActions.error}</p>}
+        </div>
+      )}
+    </SectionCard>
+  );
+}
+
 export function OrderDetailPage({ orderId }: { orderId: string }) {
   const t = useTranslations("admin.orders");
   const locale = useLocale();
-  const { query, statusForm } = useOrderDetailPage(orderId);
+  const { data: session } = useSession();
+  const { query, statusForm, paymentActions } = useOrderDetailPage(orderId);
 
   if (query.isLoading) return <p className="p-8 text-sm text-muted-foreground">{t("loading")}</p>;
   if (!query.order) return <p className="p-8 text-sm text-destructive">{t("notFound")}</p>;
 
   const order = query.order;
   const address = order.shippingAddress;
+  const canApprovePayments = hasPermission(session, PERMISSION.PAYMENTS_APPROVE);
 
   return (
     <div className="flex max-w-2xl flex-col gap-6 p-8">
@@ -126,6 +212,8 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
           {statusForm.saveError && <p className="text-sm text-destructive">{statusForm.saveError}</p>}
         </CardContent>
       </Card>
+
+      <PaymentSection order={order} canApprove={canApprovePayments} paymentActions={paymentActions} t={t} />
 
       <SectionCard icon={User} title={t("customer")}>
         <p className="text-sm">{order.customer.name ?? "-"}</p>

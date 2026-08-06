@@ -10,6 +10,7 @@ export const PERMISSION = {
   SHIPMENTS_VIEW: "shipments.view",
   SHIPMENTS_EDIT: "shipments.edit",
   STAFF_MANAGE: "staff.manage",
+  PAYMENTS_APPROVE: "payments.approve",
 } as const;
 
 export type Permission = (typeof PERMISSION)[keyof typeof PERMISSION];

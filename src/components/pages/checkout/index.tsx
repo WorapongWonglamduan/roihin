@@ -4,12 +4,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { DynamicFormFields } from "@/components/form/dynamic-form-fields";
-import { shippingAddressFields } from "./config";
+import { shippingAddressFields, paymentSlipFields } from "./config";
 import { useCheckoutPage } from "./helper";
 
 export function CheckoutPage() {
   const t = useTranslations("shop.checkout");
-  const { query, session, cart, form, result } = useCheckoutPage();
+  const { query, session, cart, form, result, slipForm } = useCheckoutPage();
 
   if (!query.hasHydrated || query.sessionStatus === "loading") {
     return <p className="p-8 text-sm text-muted-foreground">...</p>;
@@ -17,10 +17,25 @@ export function CheckoutPage() {
 
   if (result.orderId) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+      <div className="mx-auto flex max-w-sm flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <h1 className="text-2xl font-semibold">{t("successTitle")}</h1>
         <p>{t("successMessage", { orderId: result.orderId })}</p>
-        <Button nativeButton={false} render={<Link href="/" />}>
+
+        {slipForm.submitted ? (
+          <p className="rounded-lg border bg-muted/40 p-4 text-sm">{t("slipUpload.pendingReview")}</p>
+        ) : (
+          <form onSubmit={slipForm.submit} className="flex w-full flex-col gap-3 rounded-lg border p-4 text-left">
+            <p className="text-sm font-medium">{t("slipUpload.title")}</p>
+            <p className="text-xs text-muted-foreground">{t("slipUpload.description")}</p>
+            <DynamicFormFields fields={paymentSlipFields} control={slipForm.control} />
+            {slipForm.submitError && <p className="text-sm text-destructive">{slipForm.submitError}</p>}
+            <Button type="submit" disabled={slipForm.isSubmitting}>
+              {slipForm.isSubmitting ? t("slipUpload.submitting") : t("slipUpload.submit")}
+            </Button>
+          </form>
+        )}
+
+        <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
           {t("backToShop")}
         </Button>
       </div>

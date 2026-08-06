@@ -32,6 +32,9 @@ export interface OrderDetail {
     };
   }[];
   shipment: { courier: string | null; trackingNumber: string | null; status: string } | null;
+  paymentSlipUrl: string | null;
+  paymentApprovedAt: string | null;
+  paymentRejectedReason: string | null;
 }
 
 export function useOrderDetailPage(orderId: string) {
@@ -80,8 +83,53 @@ export function useOrderDetailPage(orderId: string) {
     }
   }
 
+  const [isApproving, setIsApproving] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
+  const [paymentActionError, setPaymentActionError] = useState<string | null>(null);
+
+  async function approvePayment() {
+    setIsApproving(true);
+    setPaymentActionError(null);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/approve-payment`, { method: "POST" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message ?? `Failed (${res.status})`);
+      }
+      load();
+      toast.success(tCommon("toast.saved"));
+    } catch (err) {
+      setPaymentActionError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsApproving(false);
+    }
+  }
+
+  async function rejectPayment(reason: string) {
+    setIsRejecting(true);
+    setPaymentActionError(null);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/reject-payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message ?? `Failed (${res.status})`);
+      }
+      load();
+      toast.success(tCommon("toast.saved"));
+    } catch (err) {
+      setPaymentActionError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsRejecting(false);
+    }
+  }
+
   return {
     query: { order, isLoading },
     statusForm: { status, setStatus, isSaving, saveError, save: saveStatus },
+    paymentActions: { isApproving, isRejecting, error: paymentActionError, approve: approvePayment, reject: rejectPayment },
   };
 }
