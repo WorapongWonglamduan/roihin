@@ -25,13 +25,14 @@ import {
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { getLocalizedField } from "@/lib/i18n/content";
 import { formatCurrency } from "@/lib/format-currency";
+import { ProductFormDialog } from "../other/product-form-dialog";
 import { useProductsListPage } from "./helper";
 
 export function ProductsList() {
   const t = useTranslations("admin.products");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const { table, filters, pagination, actions, dialog } = useProductsListPage();
+  const { table, filters, pagination, actions, dialog, createDialog } = useProductsListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -47,7 +48,7 @@ export function ProductsList() {
             </div>
           </div>
           <CardAction>
-            <Button nativeButton={false} render={<Link href="/admin/products/add" />}>
+            <Button onClick={actions.openCreate}>
               <Plus />
               {t("addButton")}
             </Button>
@@ -188,6 +189,16 @@ export function ProductsList() {
             </Button>
           </>
         }
+      />
+
+      <ProductFormDialog
+        open={createDialog.open}
+        onOpenChange={(open) => {
+          if (!open) createDialog.onClose();
+        }}
+        editing={null}
+        onCreated={createDialog.onCreated}
+        onSaved={() => {}}
       />
     </div>
   );

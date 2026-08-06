@@ -65,6 +65,10 @@
     "confirmDeleteTitle": "Confirm delete",
     "confirmDeleteDescription": "Delete product \"{name}\"? This cannot be undone.",
     "stockTrackedViaOptionsNote": "This product's stock is tracked per option below, not here.",
+    "editBasicInfo": "Edit basic info",
+    "isCustomizableLabel": "This product is customizable (has options)",
+    "isCustomizableHintOn": "After saving, go to the product's manage page to add options (size/cord/beads).",
+    "isCustomizableHintOff": "This product won't have any customization options — ready to sell right after saving.",
     "columns": {
       "name": "Name",
       "slug": "Slug",

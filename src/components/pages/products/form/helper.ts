@@ -1,65 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { useRouter } from "@/i18n/navigation";
-import { useEntityForm } from "@/hooks/useEntityForm";
-import type { ProductMediaItem } from "@/components/pages/products/other/media-helper";
-import { productSchema, productDefaultValues } from "./config";
+import { useCallback, useEffect, useState } from "react";
+import { useDisclosure } from "@/hooks/useDisclosure";
+import type { ProductEditingItem } from "@/components/pages/products/other/product-form-dialog";
 
-export function useProductFormPage(productId?: string, localMedia?: ProductMediaItem[]) {
-  const router = useRouter();
-  const tCommon = useTranslations("common");
-  const [isLoadingInitial, setIsLoadingInitial] = useState(Boolean(productId));
-  // Once a product has an option with its own stock, product-level stock stops applying (see
-  // POST /api/options + PATCH /api/products/[id]) — inventoryItem comes back null in that case.
-  const [tracksStockViaOptions, setTracksStockViaOptions] = useState(false);
+// The manage page (media/options/basic-info) for an existing product only — creating now
+// happens in a dialog on the list page (see products/list/), which lands here afterward.
+export function useProductManagePage(productId: string) {
+  const [product, setProduct] = useState<ProductEditingItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const editDialog = useDisclosure();
 
-  const { form, submit, isSubmitting, submitError } = useEntityForm({
-    schema: productSchema,
-    defaultValues: productDefaultValues,
-    endpoint: productId ? `/api/products/${productId}` : "/api/products",
-    method: productId ? "PATCH" : "POST",
-    // Only relevant on create — the images/models picked before the product row existed (see
-    // useLocalProductMedia) ride along in the same POST body so the server can create them in one
-    // transaction with the product itself.
-    transformBody: (values) =>
-      productId
-        ? values
-        : { ...values, media: localMedia?.map(({ kind, url, isPrimary }) => ({ kind, url, isPrimary })) },
-    // Creating: land on this product's own edit page next, not the list — that's the only place
-    // OptionGroupsManager renders (it needs a real productId to attach to), so the very next thing
-    // an admin needs after adding a product is right there instead of one more click away.
-    // Editing an existing product still returns to the list as before.
-    onSuccess: (data) => {
-      toast.success(tCommon("toast.saved"));
-      router.push(productId ? "/admin/products" : `/admin/products/edit/${(data as { id: string }).id}`);
-    },
-  });
-
-  useEffect(() => {
-    if (!productId) return;
-
+  const reload = useCallback(() => {
+    setIsLoading(true);
     fetch(`/api/products/${productId}`)
       .then((res) => res.json())
-      .then((product) => {
-        setTracksStockViaOptions(product.inventoryItem == null);
-        form.reset({
-          nameI18n: product.nameI18n,
-          slug: product.slug,
-          descriptionI18n: product.descriptionI18n,
-          basePrice: Number(product.basePrice),
-          isActive: product.isActive,
-          requiresModel: product.requiresModel,
-          stockQuantity: product.inventoryItem?.stock ?? 0,
-        });
-      })
-      .finally(() => setIsLoadingInitial(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .then((data) =>
+        setProduct({
+          id: data.id,
+          nameI18n: data.nameI18n,
+          slug: data.slug,
+          descriptionI18n: data.descriptionI18n,
+          basePrice: Number(data.basePrice),
+          isActive: data.isActive,
+          requiresModel: data.requiresModel,
+          inventoryItem: data.inventoryItem ? { stock: data.inventoryItem.stock } : null,
+        }),
+      )
+      .finally(() => setIsLoading(false));
   }, [productId]);
 
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
   return {
-    form: { control: form.control, submit, isSubmitting, submitError, isLoadingInitial, tracksStockViaOptions },
+    product: { data: product, isLoading },
+    editDialog: {
+      open: editDialog.isOpen,
+      onOpen: editDialog.open,
+      onClose: editDialog.close,
+      onSaved: () => {
+        editDialog.close();
+        reload();
+      },
+    },
   };
 }

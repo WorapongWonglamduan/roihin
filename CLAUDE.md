@@ -162,9 +162,22 @@ Each entity lives under `src/components/pages/<entity>/`, split by view — omit
 don't apply:
 
 - `list/` — list page (`index.tsx`), its data hook (`helper.tsx`), list-only components
-- `form/` — create/edit page/dialog (`index.tsx`/`helper.tsx`) + dynamic-form `config.ts`
+- `form/` — dynamic-form `config.ts` (`FieldConfig[]` + zod schema) always lives here, even
+  though the form itself now renders as a dialog (see below) — `list/index.tsx` imports it
 - `detail/` — dedicated detail/view route, if the entity has one
-- `other/` — anything else: standalone modals, secondary dialogs
+- `other/` — the create/edit dialog itself (`<entity>-form-dialog.tsx`), plus anything else:
+  standalone modals, secondary dialogs
+
+**CRUD forms default to dialogs, not route pages.** Every entity (Products' own base fields,
+Inventory, Roles, Users, Promotions, Shipments) opens its create/edit form as a dialog from
+`list/index.tsx` — built on `useEntityFormDialog` (`src/hooks/useEntityFormDialog.ts`) +
+`EntityFormDialog` (`src/components/ui/entity-form-dialog.tsx`), which compose the existing
+`useEntityForm` + `EntityDialog` + `DynamicFormFields` rather than hand-rolling submit state per
+dialog. There are no more standalone `/admin/<entity>/add` or `/edit/[id]` routes for these.
+**Exception**: Products' manage page (`/admin/products/edit/[id]`) stays a real route — it hosts
+`OptionGroupsManager`/`ProductMediaManager`, both inherently multi-section and already
+dialog-composed for their own sub-items, so only the product's *base fields* (name/price/etc.)
+get a dialog there too ("แก้ไขข้อมูลพื้นฐาน"), not the whole page.
 
 ## i18n (two layers — must stay flexible to add a language without code changes)
 

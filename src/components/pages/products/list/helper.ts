@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useRouter } from "@/i18n/navigation";
 import { useEntityList } from "@/hooks/useEntityList";
 import { useDisclosure } from "@/hooks/useDisclosure";
 
@@ -16,10 +17,21 @@ export interface ProductListItem {
 
 export function useProductsListPage() {
   const tCommon = useTranslations("common");
+  const router = useRouter();
   const list = useEntityList<ProductListItem>({ endpoint: "/api/products" });
   const deleteDialog = useDisclosure();
   const [pendingDelete, setPendingDelete] = useState<ProductListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const createDialog = useDisclosure();
+
+  // Creating still lands on the product's manage page next — that's the only place
+  // OptionGroupsManager/ProductMediaManager render (they need a real productId to attach to), so
+  // the very next thing an admin needs after adding a product is right there.
+  function handleCreated(productId: string) {
+    createDialog.close();
+    router.push(`/admin/products/edit/${productId}`);
+  }
 
   function requestDelete(product: ProductListItem) {
     setPendingDelete(product);
@@ -51,7 +63,7 @@ export function useProductsListPage() {
     table: { items: list.items, isLoading: list.isLoading, error: list.error },
     filters: { search: list.search, setSearch: list.setSearch },
     pagination: { page: list.page, setPage: list.setPage, total: list.total, limit: list.limit },
-    actions: { requestDelete },
+    actions: { requestDelete, openCreate: createDialog.open },
     dialog: {
       open: deleteDialog.isOpen,
       pendingDelete,
@@ -59,5 +71,6 @@ export function useProductsListPage() {
       onClose: closeDeleteDialog,
       onConfirm: confirmDelete,
     },
+    createDialog: { open: createDialog.isOpen, onClose: createDialog.close, onCreated: handleCreated },
   };
 }
