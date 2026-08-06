@@ -8,6 +8,7 @@ import { SelectField } from "./fields/select-field";
 import { CheckboxField } from "./fields/checkbox-field";
 import { I18nTextField } from "./fields/i18n-text-field";
 import { FileField } from "./fields/file-field";
+import { DateField } from "./fields/date-field";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FieldComponent = ComponentType<{ config: any; control: Control<any> }>;
@@ -21,4 +22,5 @@ export const fieldRegistry: Record<FieldConfig["type"], FieldComponent> = {
   [FIELD_TYPE.I18N_TEXT]: I18nTextField,
   [FIELD_TYPE.IMAGE]: FileField,
   [FIELD_TYPE.FILE]: FileField,
+  [FIELD_TYPE.DATE]: DateField,
 };

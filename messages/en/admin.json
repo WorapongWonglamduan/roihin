@@ -276,7 +276,41 @@
       }
     },
     "promotions": {
-      "title": "Promotions"
+      "title": "Promotions",
+      "addButton": "Add promotion",
+      "addTitle": "Add new promotion",
+      "editTitle": "Edit promotion",
+      "backToList": "Back to promotions",
+      "itemCount": "{count} items",
+      "empty": "No promotions yet",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "active": "Active",
+      "inactive": "Inactive",
+      "confirmDeleteTitle": "Confirm promotion deletion",
+      "confirmDeleteDescription": "Delete the promotion \"{code}\"? This cannot be undone.",
+      "columns": {
+        "code": "Code",
+        "discount": "Discount",
+        "status": "Status"
+      },
+      "fields": {
+        "code": "Discount code",
+        "description": "Description",
+        "discountType": "Discount type",
+        "discountValue": "Discount value",
+        "isActive": "Active",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at"
+      },
+      "discountType": {
+        "percentage": "Percentage (%)",
+        "fixed_amount": "Fixed amount (THB)"
+      }
     }
   }
 }

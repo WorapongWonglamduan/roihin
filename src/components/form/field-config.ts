@@ -45,10 +45,19 @@ export interface FileFieldConfig extends BaseFieldConfig {
   purpose?: UploadPurpose;
 }
 
+// Value is a plain "yyyy-MM-dd" string (native <input type="date"> format) — same "just a
+// string" shape as every other field, no Date object handling required of callers.
+export interface DateFieldConfig extends BaseFieldConfig {
+  type: typeof FIELD_TYPE.DATE;
+  min?: string;
+  max?: string;
+}
+
 export type FieldConfig =
   | TextFieldConfig
   | NumberFieldConfig
   | SelectFieldConfig
   | CheckboxFieldConfig
   | I18nTextFieldConfig
-  | FileFieldConfig;
+  | FileFieldConfig
+  | DateFieldConfig;
