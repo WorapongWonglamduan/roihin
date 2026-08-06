@@ -22,6 +22,7 @@
     "products": "สินค้า",
     "inventory": "คลังสินค้า",
     "orders": "ออร์เดอร์",
+    "settings": "ตั้งค่า",
     "logout": "ออกจากระบบ"
   },
   "dashboard": {
@@ -205,6 +206,77 @@
       "rejectReasonPlaceholder": "ระบุเหตุผลที่ปฏิเสธ เช่น ยอดเงินไม่ตรง",
       "approvedAt": "อนุมัติเมื่อ {date}",
       "rejectedReason": "ปฏิเสธ: {reason}"
+    }
+  },
+  "settings": {
+    "home": {
+      "title": "ตั้งค่า",
+      "rolesDescription": "จัดการบทบาทและสิทธิ์การใช้งานของทีม",
+      "usersDescription": "จัดการบัญชีพนักงานและกำหนดบทบาท",
+      "promotionsDescription": "จัดการโค้ดส่วนลดและโปรโมชัน"
+    },
+    "roles": {
+      "title": "บทบาท",
+      "addButton": "เพิ่มบทบาท",
+      "addTitle": "เพิ่มบทบาทใหม่",
+      "editTitle": "แก้ไขบทบาท",
+      "backToList": "กลับไปหน้ารายการบทบาท",
+      "itemCount": "{count} รายการ",
+      "permissionCount": "{count} สิทธิ์",
+      "empty": "ยังไม่มีบทบาท",
+      "loading": "กำลังโหลด...",
+      "saving": "กำลังบันทึก...",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "cancel": "ยกเลิก",
+      "confirmDeleteTitle": "ยืนยันการลบบทบาท",
+      "confirmDeleteDescription": "ต้องการลบบทบาท \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+      "columns": {
+        "name": "ชื่อบทบาท",
+        "permissionCount": "จำนวนสิทธิ์"
+      },
+      "fields": {
+        "name": "ชื่อบทบาท",
+        "permissions": "สิทธิ์การใช้งาน"
+      }
+    },
+    "users": {
+      "title": "ผู้ใช้งาน",
+      "addButton": "เพิ่มผู้ใช้งาน",
+      "addTitle": "เพิ่มผู้ใช้งานใหม่",
+      "editTitle": "แก้ไขผู้ใช้งาน",
+      "backToList": "กลับไปหน้ารายการผู้ใช้งาน",
+      "itemCount": "{count} รายการ",
+      "empty": "ยังไม่มีผู้ใช้งาน",
+      "loading": "กำลังโหลด...",
+      "saving": "กำลังบันทึก...",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "cancel": "ยกเลิก",
+      "active": "ใช้งานอยู่",
+      "inactive": "ปิดใช้งาน",
+      "noRoles": "ยังไม่มีบทบาทให้เลือก",
+      "confirmDeleteTitle": "ยืนยันการลบผู้ใช้งาน",
+      "confirmDeleteDescription": "ต้องการลบผู้ใช้งาน \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+      "columns": {
+        "name": "ชื่อ",
+        "email": "อีเมล",
+        "roles": "บทบาท",
+        "status": "สถานะ"
+      },
+      "fields": {
+        "email": "อีเมล",
+        "name": "ชื่อ",
+        "password": "รหัสผ่าน",
+        "newPassword": "รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)",
+        "isActive": "ใช้งานอยู่",
+        "roles": "บทบาท"
+      }
+    },
+    "promotions": {
+      "title": "โปรโมชัน"
     }
   }
 }
