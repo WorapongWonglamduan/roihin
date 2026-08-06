@@ -33,6 +33,16 @@
       "products": "Manage products, pricing, and options",
       "orders": "View and update customer order status"
     },
+    "stats": {
+      "todayOrders": "Today's orders",
+      "todayRevenue": "Today's revenue",
+      "pendingOrders": "Pending orders",
+      "lowStock": "Low stock items"
+    },
+    "recentOrders": {
+      "title": "Recent orders",
+      "empty": "No orders yet"
+    },
     "permissionsTitle": "Your permissions"
   },
   "products": {
