@@ -22,6 +22,7 @@
     "products": "สินค้า",
     "inventory": "คลังสินค้า",
     "orders": "ออร์เดอร์",
+    "shipments": "การจัดส่ง",
     "settings": "ตั้งค่า",
     "logout": "ออกจากระบบ"
   },
@@ -311,6 +312,38 @@
         "percentage": "เปอร์เซ็นต์ (%)",
         "fixed_amount": "จำนวนเงินคงที่ (บาท)"
       }
+    }
+  },
+  "shipments": {
+    "title": "การจัดส่ง",
+    "itemCount": "{count} รายการ",
+    "empty": "ยังไม่มีออร์เดอร์ที่ต้องจัดส่ง",
+    "loading": "กำลังโหลด...",
+    "edit": "จัดการ",
+    "save": "บันทึก",
+    "saving": "กำลังบันทึก...",
+    "backToList": "กลับไปหน้ารายการจัดส่ง",
+    "editTitle": "จัดการการจัดส่ง {order}",
+    "orderStatusLabel": "สถานะออร์เดอร์",
+    "notSet": "ยังไม่ได้ตั้งค่า",
+    "columns": {
+      "order": "ออร์เดอร์",
+      "customer": "ลูกค้า",
+      "orderStatus": "สถานะออร์เดอร์",
+      "courier": "ขนส่ง",
+      "trackingNumber": "เลขพัสดุ",
+      "shipmentStatus": "สถานะจัดส่ง"
+    },
+    "fields": {
+      "courier": "บริษัทขนส่ง",
+      "trackingNumber": "เลขพัสดุ",
+      "status": "สถานะการจัดส่ง"
+    },
+    "shipmentStatus": {
+      "preparing": "กำลังเตรียมพัสดุ",
+      "shipped": "จัดส่งแล้ว",
+      "delivered": "ถึงปลายทางแล้ว",
+      "returned": "ตีกลับ"
     }
   }
 }

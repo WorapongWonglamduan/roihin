@@ -7,7 +7,7 @@ interface UseEntityFormOptions<T extends FieldValues> {
   schema: ZodType<T>;
   defaultValues: T;
   endpoint: string;
-  method?: "POST" | "PATCH";
+  method?: "POST" | "PATCH" | "PUT";
   onSuccess?: (data: unknown) => void;
   // Applied to the validated form values right before JSON.stringify — an escape hatch for
   // merging in data that isn't a real form field (e.g. products/form/helper.ts merging pending
