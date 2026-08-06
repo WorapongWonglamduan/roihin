@@ -1,13 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { EntityDialog } from "@/components/ui/entity-dialog";
-import { Button } from "@/components/ui/button";
-import { DynamicFormFields } from "@/components/form/dynamic-form-fields";
+import { EntityFormDialog } from "@/components/ui/entity-form-dialog";
+import { useEntityFormDialog } from "@/hooks/useEntityFormDialog";
 import { OptionGroupKind } from "@/generated/prisma/enums";
 import {
   optionFields,
@@ -33,77 +29,46 @@ interface OptionDialogProps {
 export function OptionDialog({ open, onOpenChange, groupId, groupKind, option, onSaved }: OptionDialogProps) {
   const t = useTranslations("admin.products.options");
   const tCommon = useTranslations("common");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
   const isSize = groupKind === OptionGroupKind.SIZE;
-  const fields = isSize ? sizeOptionFields : optionFields;
 
-  const form = useForm<OptionFormValues | SizeOptionFormValues>({
-    resolver: zodResolver((isSize ? sizeOptionSchema : optionSchema) as never),
+  const { control, submit, isSubmitting, submitError } = useEntityFormDialog<
+    OptionItem,
+    OptionFormValues | SizeOptionFormValues
+  >({
+    open,
+    editing: option,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    schema: (isSize ? sizeOptionSchema : optionSchema) as any,
     defaultValues: isSize ? sizeOptionDefaultValues : optionDefaultValues,
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset(
-      option
-        ? {
-            labelI18n: option.labelI18n,
-            priceDelta: Number(option.priceDelta),
-            meshRef: option.meshRef ?? "",
-            stockQuantity: option.inventoryItem?.stock ?? 0,
-            ...(isSize ? { beadCount: option.beadCount ?? 1 } : {}),
-          }
-        : isSize
-          ? sizeOptionDefaultValues
-          : optionDefaultValues,
-    );
-    setSubmitError(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, option, isSize]);
-
-  const submit = form.handleSubmit(async (values) => {
-    setIsSubmitting(true);
-    setSubmitError(null);
-    try {
-      const res = await fetch(option ? `/api/options/${option.id}` : "/api/options", {
-        method: option ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(option ? values : { ...values, optionGroupId: groupId }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.message ?? `Failed (${res.status})`);
-      }
+    baseEndpoint: "/api/options",
+    toFormValues: (item) => ({
+      labelI18n: item.labelI18n,
+      priceDelta: Number(item.priceDelta),
+      meshRef: item.meshRef ?? "",
+      stockQuantity: item.inventoryItem?.stock ?? 0,
+      ...(isSize ? { beadCount: item.beadCount ?? 1 } : {}),
+    }),
+    transformCreateBody: (values) => ({ ...values, optionGroupId: groupId }),
+    onSuccess: () => {
       onOpenChange(false);
       onSaved();
       toast.success(tCommon("toast.saved"));
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Unknown error");
-    } finally {
-      setIsSubmitting(false);
-    }
+    },
   });
 
   return (
-    <EntityDialog
+    <EntityFormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={option ? t("editTitle") : t("addTitle")}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("cancel")}
-          </Button>
-          <Button onClick={submit} disabled={isSubmitting}>
-            {isSubmitting ? t("saving") : t("save")}
-          </Button>
-        </>
-      }
-    >
-      <DynamicFormFields fields={fields} control={form.control} />
-      {submitError && <p className="text-sm text-destructive">{submitError}</p>}
-    </EntityDialog>
+      fields={isSize ? sizeOptionFields : optionFields}
+      control={control}
+      isSubmitting={isSubmitting}
+      submitError={submitError}
+      onSubmit={submit}
+      saveLabel={t("save")}
+      savingLabel={t("saving")}
+      cancelLabel={t("cancel")}
+    />
   );
 }
