@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { PERMISSION } from "../src/constants/permissions";
 import { prisma } from "../src/lib/prisma";
-import { OptionGroupKind, ProductMediaKind } from "../src/generated/prisma/enums";
+import { OptionGroupKind, ProductMediaKind, ProductType } from "../src/generated/prisma/enums";
 import type { Prisma } from "../src/generated/prisma/client";
 
 async function seedStaff() {
@@ -48,12 +48,13 @@ function i18n(th: string, en: string): Prisma.InputJsonValue {
 
 // Demo catalog covering every product "shape" the system supports, so all four can be browsed/
 // tested end-to-end without needing real photography or .glb assets yet:
-//   A. finished product, zero option groups (stock tracked directly on Product)
-//   B. SIZE + BEAD_CATALOG — the core customizable-bracelet flow (size picks bead count, beads
-//      freely assigned from a flat pool)
-//   C. WHOLE_PIECE only — a single-select choice (e.g. cord color), no beads at all
-//   D. SIZE + WHOLE_PIECE + two BEAD_CATALOG groups — full combo, also exercises multiple bead
-//      groups pooling into one flat assignable catalog (see OptionGroupKind's schema comment)
+//   A. SIMPLE, zero option groups (stock tracked directly on Product)
+//   B. CONFIGURATOR — SIZE + BEAD_CATALOG, the core customizable-bracelet flow (size picks bead
+//      count, beads freely assigned from a flat pool)
+//   C. VARIANT — WHOLE_PIECE only, a single-select choice (e.g. cord color), no beads at all
+//   D. CONFIGURATOR — SIZE + WHOLE_PIECE + two BEAD_CATALOG groups, full combo, also exercises
+//      multiple bead groups pooling into one flat assignable catalog (see OptionGroupKind's
+//      schema comment)
 //
 // Re-running this is safe but not idempotent-by-content like the staff/role upserts above: each
 // product is looked up by its unique slug and skipped entirely if it already exists, rather than
@@ -79,6 +80,7 @@ async function seedFinishedProduct() {
         "A ready-made round rose quartz bracelet — fixed design, no customization, ships as-is.",
       ),
       basePrice: 590,
+      type: ProductType.SIMPLE,
       requiresModel: false,
       inventoryItem: { create: { nameI18n: i18n("สต็อก: โรสควอตซ์ คลาสสิก", "Stock: Rose Quartz Classic"), stock: 15 } },
       media: {
@@ -102,6 +104,7 @@ async function seedSizeAndBeadsProduct() {
         "Pick your wrist size, then freely arrange each bead's stone.",
       ),
       basePrice: 390,
+      type: ProductType.CONFIGURATOR,
       requiresModel: true,
       media: {
         create: [{ kind: ProductMediaKind.IMAGE, url: placeholderImage("#8e7cc3", "Custom Gemstone"), isPrimary: true, sortOrder: 0 }],
@@ -170,6 +173,7 @@ async function seedWholePieceOnlyProduct() {
       nameI18n: i18n("สร้อยคอเชือกถักมินิมอล", "Minimal Cord Necklace"),
       descriptionI18n: i18n("สร้อยคอเชือกถักเรียบง่าย เลือกสีเชือกได้ ไม่มีเม็ดหินให้ปรับแต่ง", "A simple braided cord necklace — choose a cord color, no beads to customize."),
       basePrice: 290,
+      type: ProductType.VARIANT,
       requiresModel: false,
       media: {
         create: [{ kind: ProductMediaKind.IMAGE, url: placeholderImage("#6b705c", "Cord Necklace"), isPrimary: true, sortOrder: 0 }],
@@ -223,6 +227,7 @@ async function seedFullComboProduct() {
         "Choose your size, cord material, main gemstone, and lucky charm — every option combined.",
       ),
       basePrice: 690,
+      type: ProductType.CONFIGURATOR,
       requiresModel: true,
       media: {
         create: [{ kind: ProductMediaKind.IMAGE, url: placeholderImage("#c9a227", "Full Custom"), isPrimary: true, sortOrder: 0 }],

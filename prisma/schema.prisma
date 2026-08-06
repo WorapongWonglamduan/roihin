@@ -66,12 +66,25 @@ model CustomerAccount {
 
 // ---------- Catalog ----------
 
+// SIMPLE: finished product, no customization options at all.
+// VARIANT: finished product with simple selectable variants (size/color/etc.) — each Option may
+//   carry its own imageUrl (a photo of that variant), no 3D model.
+// CONFIGURATOR: fully customizable, 3D-model-based — each Option may carry its own modelUrl,
+//   rendered in place of the procedural placeholder mesh in the 3D configurator.
+// A create-time decision (see ProductManageDialog) — not switched after option groups exist.
+enum ProductType {
+  SIMPLE
+  VARIANT
+  CONFIGURATOR
+}
+
 model Product {
   id              String         @id @default(cuid())
   slug            String         @unique
   nameI18n        Json // { th: "...", en: "..." }
   descriptionI18n Json
   basePrice       Decimal        @db.Decimal(10, 2)
+  type            ProductType    @default(SIMPLE)
   // Admin-controlled per product, independent of whether it has customization Options — some
   // option-based products still don't need a 3D model. Drives the customize page's decision to
   // render the configurator canvas vs. always falling back to a static primary image (see
@@ -144,6 +157,24 @@ model Option {
   inventoryItemId String?        @unique
   optionGroup     OptionGroup    @relation(fields: [optionGroupId], references: [id], onDelete: Cascade)
   inventoryItem   InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  // Photos (Product.type == VARIANT) or standalone .glb models (Product.type == CONFIGURATOR)
+  // attached to this option — same gallery-with-primary shape as Product/ProductMedia, reused via
+  // MediaManager (src/components/pages/products/other/media-manager.tsx) rather than a single
+  // scalar field, so an option can carry more than one photo/model.
+  media           OptionMedia[]
+}
+
+// Mirrors ProductMedia (below) exactly, one row per photo/model attached to an Option — see the
+// comment on Option.media for why this isn't a scalar imageUrl/modelUrl column.
+model OptionMedia {
+  id        String           @id @default(cuid())
+  optionId  String
+  kind      ProductMediaKind
+  url       String
+  isPrimary Boolean          @default(false)
+  sortOrder Int              @default(0)
+  option    Option           @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
 }
 
 model InventoryItem {

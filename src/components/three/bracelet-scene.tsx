@@ -3,15 +3,18 @@
 import { useMemo } from "react";
 import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { OptionModel } from "./option-model";
 
 interface Bead {
   id: string;
   color: string;
+  modelUrl: string | null;
 }
 
 interface Cord {
   id: string;
   color: string;
+  modelUrl: string | null;
 }
 
 interface BraceletSceneProps {
@@ -50,20 +53,8 @@ function BeadRing({
     <>
       {beads.map((bead, i) => {
         const isSelected = i === selectedBeadIndex;
-        return (
-          <mesh
-            key={i}
-            position={positions[i]}
-            scale={isSelected ? 1.25 : 1}
-            onClick={(event) => handleClick(event, i)}
-            onPointerOver={(event) => {
-              event.stopPropagation();
-              document.body.style.cursor = "pointer";
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = "auto";
-            }}
-          >
+        const proceduralMesh = (
+          <mesh scale={isSelected ? 1.25 : 1}>
             <sphereGeometry args={[0.35, 32, 32]} />
             <meshStandardMaterial
               color={bead.color}
@@ -73,6 +64,26 @@ function BeadRing({
               emissiveIntensity={isSelected ? 0.35 : 0}
             />
           </mesh>
+        );
+        return (
+          <group
+            key={i}
+            position={positions[i]}
+            onClick={(event) => handleClick(event, i)}
+            onPointerOver={(event) => {
+              event.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "auto";
+            }}
+          >
+            {bead.modelUrl ? (
+              <OptionModel url={bead.modelUrl} scale={isSelected ? 1.25 : 1} fallback={proceduralMesh} />
+            ) : (
+              proceduralMesh
+            )}
+          </group>
         );
       })}
     </>
@@ -88,11 +99,14 @@ function CordRings({ cords }: { cords: Cord[] }) {
     <>
       {cords.map((cord, i) => {
         const radius = BEAD_RADIUS - 0.08 + i * 0.06;
-        return (
-          <mesh key={cord.id}>
+        const proceduralMesh = (
+          <mesh>
             <torusGeometry args={[radius, 0.06, 16, 64]} />
             <meshStandardMaterial color={cord.color} roughness={0.5} metalness={0.3} />
           </mesh>
+        );
+        return (
+          <group key={cord.id}>{cord.modelUrl ? <OptionModel url={cord.modelUrl} fallback={proceduralMesh} /> : proceduralMesh}</group>
         );
       })}
     </>

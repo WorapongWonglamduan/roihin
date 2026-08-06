@@ -10,13 +10,13 @@ import { EntityDialog } from "@/components/ui/entity-dialog";
 import { ProductMediaKind } from "@/generated/prisma/enums";
 import type { ProductMediaItem } from "./media-helper";
 
-export interface ProductMediaController {
+export interface MediaController {
   images: ProductMediaItem[];
   models: ProductMediaItem[];
   isLoading: boolean;
   isUploading: boolean;
   uploadError: string | null;
-  upload: (kind: ProductMediaKind, file: File) => void;
+  upload: (kind: ProductMediaKind, file: File) => Promise<void>;
   remove: (mediaId: string) => void;
   setPrimary: (mediaId: string) => void;
 }
@@ -36,7 +36,7 @@ function MediaSection({
   kind: ProductMediaKind;
   accept: string;
   isUploading: boolean;
-  onUpload: (kind: ProductMediaKind, file: File) => void;
+  onUpload: (kind: ProductMediaKind, file: File) => Promise<void>;
   onRemove: (mediaId: string) => void;
   onSetPrimary: (mediaId: string) => void;
 }) {
@@ -48,12 +48,17 @@ function MediaSection({
     <div className="flex flex-col gap-3">
       <span className="text-sm font-medium">{title}</span>
 
-      {items.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+      {items.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+      )}
 
       <div className="flex flex-wrap gap-3">
         {items.map((item) =>
           kind === ProductMediaKind.IMAGE ? (
-            <div key={item.id} className="relative flex flex-col items-center gap-1.5">
+            <div
+              key={item.id}
+              className="relative flex flex-col items-center gap-1.5"
+            >
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -77,14 +82,27 @@ function MediaSection({
                   {t("primaryBadge")}
                 </Badge>
               ) : (
-                <Button type="button" variant="outline" size="sm" onClick={() => onSetPrimary(item.id)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onSetPrimary(item.id)}
+                >
                   {t("setPrimary")}
                 </Button>
               )}
             </div>
           ) : (
-            <div key={item.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-              <a href={item.url} target="_blank" rel="noreferrer" className="max-w-48 truncate underline">
+            <div
+              key={item.id}
+              className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+            >
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="max-w-48 truncate underline"
+              >
                 {item.url}
               </a>
               {item.isPrimary ? (
@@ -93,11 +111,21 @@ function MediaSection({
                   {t("primaryBadge")}
                 </Badge>
               ) : (
-                <Button type="button" variant="outline" size="sm" onClick={() => onSetPrimary(item.id)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onSetPrimary(item.id)}
+                >
                   {t("setPrimary")}
                 </Button>
               )}
-              <Button type="button" variant="ghost" size="icon-xs" onClick={() => onRemove(item.id)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onRemove(item.id)}
+              >
                 <Trash2 />
               </Button>
             </div>
@@ -110,7 +138,11 @@ function MediaSection({
           separate button's onClick handler (which some browsers/environments block). */}
       <label
         htmlFor={inputId}
-        className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit cursor-pointer" })}
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "w-fit cursor-pointer",
+        })}
         aria-disabled={isUploading}
       >
         <Upload />
@@ -120,21 +152,44 @@ function MediaSection({
         id={inputId}
         type="file"
         accept={accept}
+        multiple
         disabled={isUploading}
         className="sr-only"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
+        onChange={async (event) => {
+          const files = Array.from(event.target.files ?? []);
           event.target.value = "";
-          if (file) onUpload(kind, file);
+          // Sequential, not Promise.all — each upload appends to the same list and the first of
+          // a kind is auto-marked primary (see usePendingMedia/POST .../media), so uploads
+          // racing in parallel could both see "empty so far" and both claim primary.
+          for (const file of files) {
+            await onUpload(kind, file);
+          }
         }}
       />
     </div>
   );
 }
 
-export function ProductMediaManager({ media }: { media: ProductMediaController }) {
+export function MediaManager({
+  media,
+  sections = ["images", "models"],
+}: {
+  media: MediaController;
+  // Which section(s) to render — Product always wants both; Option only ever has one kind of
+  // media depending on the parent product's type (photos for VARIANT, models for CONFIGURATOR).
+  sections?: ("images" | "models")[];
+}) {
   const t = useTranslations("admin.products.media");
-  const { images, models, isLoading, isUploading, uploadError, upload, remove, setPrimary } = media;
+  const {
+    images,
+    models,
+    isLoading,
+    isUploading,
+    uploadError,
+    upload,
+    remove,
+    setPrimary,
+  } = media;
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
 
   function confirmRemove() {
@@ -155,34 +210,42 @@ export function ProductMediaManager({ media }: { media: ProductMediaController }
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6">
-        {isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+        {isLoading && (
+          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        )}
 
         {!isLoading && (
           <>
-            <MediaSection
-              title={t("imagesTitle")}
-              items={images}
-              kind={ProductMediaKind.IMAGE}
-              accept="image/*"
-              isUploading={isUploading}
-              onUpload={upload}
-              onRemove={setPendingRemoveId}
-              onSetPrimary={setPrimary}
-            />
-            <MediaSection
-              title={t("modelsTitle")}
-              items={models}
-              kind={ProductMediaKind.MODEL}
-              accept=".glb"
-              isUploading={isUploading}
-              onUpload={upload}
-              onRemove={setPendingRemoveId}
-              onSetPrimary={setPrimary}
-            />
+            {sections.includes("images") && (
+              <MediaSection
+                title={t("imagesTitle")}
+                items={images}
+                kind={ProductMediaKind.IMAGE}
+                accept="image/*"
+                isUploading={isUploading}
+                onUpload={upload}
+                onRemove={setPendingRemoveId}
+                onSetPrimary={setPrimary}
+              />
+            )}
+            {sections.includes("models") && (
+              <MediaSection
+                title={t("modelsTitle")}
+                items={models}
+                kind={ProductMediaKind.MODEL}
+                accept=".glb"
+                isUploading={isUploading}
+                onUpload={upload}
+                onRemove={setPendingRemoveId}
+                onSetPrimary={setPrimary}
+              />
+            )}
           </>
         )}
 
-        {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
+        {uploadError && (
+          <p className="text-sm text-destructive">{uploadError}</p>
+        )}
       </CardContent>
 
       <EntityDialog

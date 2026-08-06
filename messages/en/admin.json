@@ -50,7 +50,8 @@
     "addButton": "Add product",
     "addTitle": "Add new product",
     "editTitle": "Edit product",
-    "backToList": "Back to products",
+    "doneButton": "Done",
+    "basicInfoTitle": "Basic info",
     "searchPlaceholder": "Search by slug",
     "itemCount": "{count} items",
     "empty": "No products yet",
@@ -65,10 +66,21 @@
     "confirmDeleteTitle": "Confirm delete",
     "confirmDeleteDescription": "Delete product \"{name}\"? This cannot be undone.",
     "stockTrackedViaOptionsNote": "This product's stock is tracked per option below, not here.",
-    "editBasicInfo": "Edit basic info",
-    "isCustomizableLabel": "This product is customizable (has options)",
-    "isCustomizableHintOn": "After saving, go to the product's manage page to add options (size/cord/beads).",
-    "isCustomizableHintOff": "This product won't have any customization options — ready to sell right after saving.",
+    "type": {
+      "label": "Product type",
+      "SIMPLE": {
+        "title": "Finished product",
+        "description": "No customization options — ready to sell right after saving."
+      },
+      "VARIANT": {
+        "title": "Finished, with variants",
+        "description": "e.g. size, color — each option can have its own photo."
+      },
+      "CONFIGURATOR": {
+        "title": "Fully customizable (3D)",
+        "description": "Customers customize it on a 3D model — each option can have its own model."
+      }
+    },
     "columns": {
       "name": "Name",
       "slug": "Slug",
@@ -81,8 +93,7 @@
       "description": "Description",
       "basePrice": "Base price",
       "isActive": "Active",
-      "requiresModel": "Requires a 3D model",
-      "stockQuantity": "Stock quantity"
+      "requiresModel": "Requires a 3D model"
     },
     "media": {
       "title": "Images / 3D models",
@@ -135,10 +146,13 @@
         "priceDelta": "Price delta",
         "meshRef": "Mesh/material name in the 3D model",
         "beadCount": "Bead count",
-        "stockQuantity": "Stock quantity"
+        "stockQuantity": "Stock quantity",
+        "imageUrl": "This option's photo",
+        "modelUrl": "This option's 3D model (.glb)"
       },
       "beadCountLabel": "{count} beads",
-      "stockLabel": "Stock: {stock}"
+      "stockLabel": "Stock: {stock}",
+      "hasModelBadge": "Has 3D model"
     }
   },
   "inventory": {

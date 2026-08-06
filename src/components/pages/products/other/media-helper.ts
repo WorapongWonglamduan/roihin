@@ -13,7 +13,11 @@ export interface ProductMediaItem {
   sortOrder: number;
 }
 
-export function useProductMedia(productId: string) {
+// baseUrl is the parent entity's own resource URL, e.g. `/api/products/${productId}` or
+// `/api/options/${optionId}` — both expose an identical `<baseUrl>/media` sub-resource (list/
+// create) and `<baseUrl>/media/<mediaId>` (set-primary/delete), so this one hook covers both
+// entities' real, server-backed media gallery.
+export function useEntityMedia(baseUrl: string) {
   const tCommon = useTranslations("common");
   const [media, setMedia] = useState<ProductMediaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,11 +26,11 @@ export function useProductMedia(productId: string) {
 
   const reload = useCallback(() => {
     setIsLoading(true);
-    fetch(`/api/products/${productId}/media`)
+    fetch(`${baseUrl}/media`)
       .then((res) => res.json())
       .then((body) => setMedia(body.data))
       .finally(() => setIsLoading(false));
-  }, [productId]);
+  }, [baseUrl]);
 
   useEffect(() => {
     reload();
@@ -38,14 +42,17 @@ export function useProductMedia(productId: string) {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const uploadRes = await fetch("/api/media/upload", { method: "POST", body: formData });
+      const uploadRes = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
       if (!uploadRes.ok) {
         const body = await uploadRes.json().catch(() => ({}));
         throw new Error(body.message ?? `Upload failed (${uploadRes.status})`);
       }
       const { url } = await uploadRes.json();
 
-      const createRes = await fetch(`/api/products/${productId}/media`, {
+      const createRes = await fetch(`${baseUrl}/media`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, url }),
@@ -65,7 +72,9 @@ export function useProductMedia(productId: string) {
   }
 
   async function remove(mediaId: string) {
-    const res = await fetch(`/api/products/${productId}/media/${mediaId}`, { method: "DELETE" });
+    const res = await fetch(`${baseUrl}/media/${mediaId}`, {
+      method: "DELETE",
+    });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       setUploadError(body.message ?? `Failed to delete (${res.status})`);
@@ -76,7 +85,7 @@ export function useProductMedia(productId: string) {
   }
 
   async function setPrimary(mediaId: string) {
-    const res = await fetch(`/api/products/${productId}/media/${mediaId}`, {
+    const res = await fetch(`${baseUrl}/media/${mediaId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isPrimary: true }),

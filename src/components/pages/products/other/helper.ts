@@ -5,7 +5,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useDisclosure } from "@/hooks/useDisclosure";
 import { getLocalizedField } from "@/lib/i18n/content";
-import type { OptionGroupKind } from "@/generated/prisma/enums";
+import type {
+  OptionGroupKind,
+  ProductMediaKind,
+} from "@/generated/prisma/enums";
+
+export interface OptionMediaItem {
+  id: string;
+  kind: ProductMediaKind;
+  url: string;
+  isPrimary: boolean;
+  sortOrder: number;
+}
 
 export interface OptionItem {
   id: string;
@@ -13,6 +24,7 @@ export interface OptionItem {
   priceDelta: string;
   meshRef: string | null;
   beadCount: number | null;
+  media: OptionMediaItem[];
   inventoryItemId: string | null;
   inventoryItem: { stock: number } | null;
 }
@@ -34,7 +46,9 @@ export function useProductOptionGroups(productId: string) {
   const [isLoading, setIsLoading] = useState(true);
 
   const groupDialog = useDisclosure();
-  const [editingGroup, setEditingGroup] = useState<OptionGroupItem | null>(null);
+  const [editingGroup, setEditingGroup] = useState<OptionGroupItem | null>(
+    null,
+  );
 
   const optionDialog = useDisclosure();
   const [editingOption, setEditingOption] = useState<{
@@ -44,7 +58,9 @@ export function useProductOptionGroups(productId: string) {
   } | null>(null);
 
   const deleteConfirmDialog = useDisclosure();
-  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(
+    null,
+  );
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
@@ -71,7 +87,11 @@ export function useProductOptionGroups(productId: string) {
 
   function requestDeleteGroup(group: OptionGroupItem) {
     setDeleteError(null);
-    setPendingDelete({ kind: "group", id: group.id, label: getLocalizedField(group.nameI18n, locale) });
+    setPendingDelete({
+      kind: "group",
+      id: group.id,
+      label: getLocalizedField(group.nameI18n, locale),
+    });
     deleteConfirmDialog.open();
   }
 
@@ -80,21 +100,31 @@ export function useProductOptionGroups(productId: string) {
     optionDialog.open();
   }
 
-  function openEditOption(groupId: string, groupKind: OptionGroupKind, option: OptionItem) {
+  function openEditOption(
+    groupId: string,
+    groupKind: OptionGroupKind,
+    option: OptionItem,
+  ) {
     setEditingOption({ groupId, groupKind, option });
     optionDialog.open();
   }
 
   function requestDeleteOption(option: OptionItem) {
     setDeleteError(null);
-    setPendingDelete({ kind: "option", id: option.id, label: getLocalizedField(option.labelI18n, locale) });
+    setPendingDelete({
+      kind: "option",
+      id: option.id,
+      label: getLocalizedField(option.labelI18n, locale),
+    });
     deleteConfirmDialog.open();
   }
 
   async function confirmDelete() {
     if (!pendingDelete) return;
     const endpoint =
-      pendingDelete.kind === "group" ? `/api/option-groups/${pendingDelete.id}` : `/api/options/${pendingDelete.id}`;
+      pendingDelete.kind === "group"
+        ? `/api/option-groups/${pendingDelete.id}`
+        : `/api/options/${pendingDelete.id}`;
     const res = await fetch(endpoint, { method: "DELETE" });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -115,10 +145,26 @@ export function useProductOptionGroups(productId: string) {
 
   return {
     list: { groups, isLoading, reload },
-    groupActions: { openAdd: openAddGroup, openEdit: openEditGroup, delete: requestDeleteGroup },
-    groupDialog: { open: groupDialog.isOpen, editing: editingGroup, onClose: groupDialog.close },
-    optionActions: { openAdd: openAddOption, openEdit: openEditOption, delete: requestDeleteOption },
-    optionDialog: { open: optionDialog.isOpen, editing: editingOption, onClose: optionDialog.close },
+    groupActions: {
+      openAdd: openAddGroup,
+      openEdit: openEditGroup,
+      delete: requestDeleteGroup,
+    },
+    groupDialog: {
+      open: groupDialog.isOpen,
+      editing: editingGroup,
+      onClose: groupDialog.close,
+    },
+    optionActions: {
+      openAdd: openAddOption,
+      openEdit: openEditOption,
+      delete: requestDeleteOption,
+    },
+    optionDialog: {
+      open: optionDialog.isOpen,
+      editing: editingOption,
+      onClose: optionDialog.close,
+    },
     deleteConfirmDialog: {
       open: deleteConfirmDialog.isOpen,
       pendingDelete,

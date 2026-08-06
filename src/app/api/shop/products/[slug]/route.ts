@@ -9,7 +9,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     include: {
       optionGroups: {
         orderBy: { sortOrder: "asc" },
-        include: { options: true },
+        include: { options: { include: { media: true } } },
       },
       media: true,
     },

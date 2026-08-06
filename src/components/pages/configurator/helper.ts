@@ -6,12 +6,27 @@ import { calculatePrice } from "@/lib/pricing/calculate-price";
 import { stringToColor } from "@/lib/color";
 import { OptionGroupKind, ProductMediaKind } from "@/generated/prisma/enums";
 
+interface ProductMediaItem {
+  kind: ProductMediaKind;
+  url: string;
+  isPrimary: boolean;
+}
+
 interface OptionItem {
   id: string;
   labelI18n: Record<string, string>;
   priceDelta: string;
   meshRef: string | null;
   beadCount: number | null;
+  media: ProductMediaItem[];
+}
+
+// Options only ever need the one model actually rendered in the 3D scene — the primary MODEL
+// item, or the first if none is marked primary yet (mirrors createOptionMedia's "first upload
+// becomes primary" default).
+function primaryModelUrl(media: ProductMediaItem[]): string | null {
+  const models = media.filter((item) => item.kind === ProductMediaKind.MODEL);
+  return (models.find((item) => item.isPrimary) ?? models[0])?.url ?? null;
 }
 
 interface OptionGroupItem {
@@ -20,12 +35,6 @@ interface OptionGroupItem {
   nameI18n: Record<string, string>;
   sortOrder: number;
   options: OptionItem[];
-}
-
-interface ProductMediaItem {
-  kind: ProductMediaKind;
-  url: string;
-  isPrimary: boolean;
 }
 
 interface ProductDetail {
@@ -47,12 +56,18 @@ export function useConfigurator(slug: string) {
   const sizeOptionId = useConfiguratorStore((state) => state.sizeOptionId);
   const wholePiece = useConfiguratorStore((state) => state.wholePiece);
   const beads = useConfiguratorStore((state) => state.beads);
-  const selectedBeadIndex = useConfiguratorStore((state) => state.selectedBeadIndex);
+  const selectedBeadIndex = useConfiguratorStore(
+    (state) => state.selectedBeadIndex,
+  );
   const storeSelectSize = useConfiguratorStore((state) => state.selectSize);
-  const selectWholePieceOption = useConfiguratorStore((state) => state.selectWholePieceOption);
+  const selectWholePieceOption = useConfiguratorStore(
+    (state) => state.selectWholePieceOption,
+  );
   const assignBead = useConfiguratorStore((state) => state.assignBead);
   const setAllBeads = useConfiguratorStore((state) => state.setAllBeads);
-  const selectBeadForEditing = useConfiguratorStore((state) => state.selectBeadForEditing);
+  const selectBeadForEditing = useConfiguratorStore(
+    (state) => state.selectBeadForEditing,
+  );
   const reset = useConfiguratorStore((state) => state.reset);
 
   useEffect(() => {
@@ -73,7 +88,9 @@ export function useConfigurator(slug: string) {
         if (!data) return;
         setProduct(data);
 
-        const sizeGroup = data.optionGroups.find((group) => group.kind === OptionGroupKind.SIZE);
+        const sizeGroup = data.optionGroups.find(
+          (group) => group.kind === OptionGroupKind.SIZE,
+        );
         const beadPool = data.optionGroups
           .filter((group) => group.kind === OptionGroupKind.BEAD_CATALOG)
           .flatMap((group) => group.options);
@@ -81,13 +98,18 @@ export function useConfigurator(slug: string) {
         const firstSizeOption = sizeGroup?.options[0];
         if (firstSizeOption?.beadCount != null) {
           const defaultBeadOptionId = beadPool[0]?.id ?? "";
-          storeSelectSize(firstSizeOption.id, firstSizeOption.beadCount, defaultBeadOptionId);
+          storeSelectSize(
+            firstSizeOption.id,
+            firstSizeOption.beadCount,
+            defaultBeadOptionId,
+          );
         }
 
         data.optionGroups
           .filter((group) => group.kind === OptionGroupKind.WHOLE_PIECE)
           .forEach((group) => {
-            if (group.options[0]) selectWholePieceOption(group.id, group.options[0].id);
+            if (group.options[0])
+              selectWholePieceOption(group.id, group.options[0].id);
           });
       })
       .catch(() => {
@@ -102,31 +124,60 @@ export function useConfigurator(slug: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
-  const sizeGroup = product?.optionGroups.find((group) => group.kind === OptionGroupKind.SIZE) ?? null;
-  const wholePieceGroups = product?.optionGroups.filter((group) => group.kind === OptionGroupKind.WHOLE_PIECE) ?? [];
-  const beadCatalog = product?.optionGroups.filter((group) => group.kind === OptionGroupKind.BEAD_CATALOG) ?? [];
+  const sizeGroup =
+    product?.optionGroups.find(
+      (group) => group.kind === OptionGroupKind.SIZE,
+    ) ?? null;
+  const wholePieceGroups =
+    product?.optionGroups.filter(
+      (group) => group.kind === OptionGroupKind.WHOLE_PIECE,
+    ) ?? [];
+  const beadCatalog =
+    product?.optionGroups.filter(
+      (group) => group.kind === OptionGroupKind.BEAD_CATALOG,
+    ) ?? [];
   const beadPool = beadCatalog.flatMap((group) => group.options);
   const beadPoolById = new Map(beadPool.map((option) => [option.id, option]));
 
-  const sizeOption = sizeGroup?.options.find((option) => option.id === sizeOptionId) ?? null;
+  const sizeOption =
+    sizeGroup?.options.find((option) => option.id === sizeOptionId) ?? null;
   const wholePieceOptions = wholePieceGroups
-    .map((group) => ({ group, option: group.options.find((option) => option.id === wholePiece[group.id]) }))
-    .filter((entry): entry is { group: OptionGroupItem; option: OptionItem } => Boolean(entry.option));
-  const beadOptions = beads.map((optionId) => beadPoolById.get(optionId)).filter((option): option is OptionItem => Boolean(option));
+    .map((group) => ({
+      group,
+      option: group.options.find(
+        (option) => option.id === wholePiece[group.id],
+      ),
+    }))
+    .filter((entry): entry is { group: OptionGroupItem; option: OptionItem } =>
+      Boolean(entry.option),
+    );
+  const beadOptions = beads
+    .map((optionId) => beadPoolById.get(optionId))
+    .filter((option): option is OptionItem => Boolean(option));
 
   const totalPrice = product
     ? calculatePrice(Number(product.basePrice), [
         ...(sizeOption ? [{ priceDelta: Number(sizeOption.priceDelta) }] : []),
-        ...wholePieceOptions.map(({ option }) => ({ priceDelta: Number(option.priceDelta) })),
-        ...beadOptions.map((option) => ({ priceDelta: Number(option.priceDelta) })),
+        ...wholePieceOptions.map(({ option }) => ({
+          priceDelta: Number(option.priceDelta),
+        })),
+        ...beadOptions.map((option) => ({
+          priceDelta: Number(option.priceDelta),
+        })),
       ])
     : 0;
 
   function selectSize(nextSizeOptionId: string) {
-    const nextSizeOption = sizeGroup?.options.find((option) => option.id === nextSizeOptionId);
+    const nextSizeOption = sizeGroup?.options.find(
+      (option) => option.id === nextSizeOptionId,
+    );
     if (!nextSizeOption || nextSizeOption.beadCount == null) return;
     const defaultBeadOptionId = beadPool[0]?.id ?? "";
-    storeSelectSize(nextSizeOption.id, nextSizeOption.beadCount, defaultBeadOptionId);
+    storeSelectSize(
+      nextSizeOption.id,
+      nextSizeOption.beadCount,
+      defaultBeadOptionId,
+    );
   }
 
   return {
@@ -148,10 +199,15 @@ export function useConfigurator(slug: string) {
     },
     pricing: { sizeOption, wholePieceOptions, beadOptions, totalPrice },
     scene: {
-      beads: beadOptions.map((option) => ({ id: option.id, color: stringToColor(option.meshRef ?? option.id) })),
+      beads: beadOptions.map((option) => ({
+        id: option.id,
+        color: stringToColor(option.meshRef ?? option.id),
+        modelUrl: primaryModelUrl(option.media),
+      })),
       cords: wholePieceOptions.map(({ option }) => ({
         id: option.id,
         color: stringToColor(option.meshRef ?? option.id),
+        modelUrl: primaryModelUrl(option.media),
       })),
       selectedBeadIndex,
     },

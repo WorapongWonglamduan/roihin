@@ -35,45 +35,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
-  // A null inventoryItemId here only ever means one thing: this product already gained its first
-  // material-bearing option (see POST /api/options), which moved stock tracking to the per-option
-  // InventoryItems and cleared this one. Once that's happened, product-level stock no longer
-  // applies — stockQuantity in the request body (if any, e.g. a stale form value) is ignored, not
-  // validated, so editing other fields never re-creates or re-requires it.
-  const tracksStockViaOptions = existing.inventoryItemId === null;
-
-  if (!tracksStockViaOptions) {
-    const hasStockValue = body.stockQuantity !== undefined && body.stockQuantity !== null && body.stockQuantity !== "";
-    if (!hasStockValue || Number(body.stockQuantity) < 0) {
-      return NextResponse.json({ message: "This product requires a stock quantity." }, { status: 400 });
-    }
-  }
-
-  const product = await prisma.$transaction(async (tx) => {
-    let inventoryItemId = existing.inventoryItemId;
-
-    if (!tracksStockViaOptions) {
-      const stock = Math.max(0, Math.floor(Number(body.stockQuantity)));
-      if (inventoryItemId) {
-        await tx.inventoryItem.update({ where: { id: inventoryItemId }, data: { stock, nameI18n: body.nameI18n } });
-      } else {
-        const inventoryItem = await tx.inventoryItem.create({ data: { nameI18n: body.nameI18n, stock } });
-        inventoryItemId = inventoryItem.id;
-      }
-    }
-
-    return tx.product.update({
-      where: { id },
-      data: {
-        slug: body.slug,
-        nameI18n: body.nameI18n,
-        descriptionI18n: body.descriptionI18n ?? {},
-        basePrice: body.basePrice,
-        requiresModel: body.requiresModel ?? true,
-        isActive: body.isActive,
-        inventoryItemId,
-      },
-    });
+  // Stock is never touched here — it's exclusively managed via Inventory's ledger-tracked adjust
+  // flow (StockMovement), whether or not this product still has its own InventoryItem (a null
+  // inventoryItemId just means it already gained its first material-bearing option — see
+  // POST /api/options — and stock tracking moved to the per-option InventoryItems instead).
+  // `type` is also never touched here — it's a create-time-only decision (see ProductManageDialog).
+  const product = await prisma.product.update({
+    where: { id },
+    data: {
+      slug: body.slug,
+      nameI18n: body.nameI18n,
+      descriptionI18n: body.descriptionI18n ?? {},
+      basePrice: body.basePrice,
+      requiresModel: body.requiresModel ?? true,
+      isActive: body.isActive,
+    },
   });
 
   return NextResponse.json(product);

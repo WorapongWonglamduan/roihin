@@ -2,7 +2,6 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { MoreHorizontal, Package, PackageOpen, Pencil, Plus, Trash2 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -25,14 +24,14 @@ import {
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { getLocalizedField } from "@/lib/i18n/content";
 import { formatCurrency } from "@/lib/format-currency";
-import { ProductFormDialog } from "../other/product-form-dialog";
+import { ProductManageDialog } from "../other/product-manage-dialog";
 import { useProductsListPage } from "./helper";
 
 export function ProductsList() {
   const t = useTranslations("admin.products");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const { table, filters, pagination, actions, dialog, createDialog } = useProductsListPage();
+  const { table, filters, pagination, actions, dialog, manageDialog } = useProductsListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -111,9 +110,7 @@ export function ProductsList() {
                               <span className="sr-only">{tCommon("actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                render={<Link href={`/admin/products/edit/${product.id}`} />}
-                              >
+                              <DropdownMenuItem onClick={() => actions.openEdit(product)}>
                                 <Pencil />
                                 {t("edit")}
                               </DropdownMenuItem>
@@ -191,14 +188,13 @@ export function ProductsList() {
         }
       />
 
-      <ProductFormDialog
-        open={createDialog.open}
+      <ProductManageDialog
+        open={manageDialog.open}
         onOpenChange={(open) => {
-          if (!open) createDialog.onClose();
+          if (!open) manageDialog.onClose();
         }}
-        editing={null}
-        onCreated={createDialog.onCreated}
-        onSaved={() => {}}
+        editingId={manageDialog.editingId}
+        onDone={manageDialog.onDone}
       />
     </div>
   );

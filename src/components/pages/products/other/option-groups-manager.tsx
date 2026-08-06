@@ -4,12 +4,19 @@ import { useTranslations, useLocale } from "next-intl";
 import { Circle, Gem, Layers, Plus, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { getLocalizedField } from "@/lib/i18n/content";
 import { formatCurrency } from "@/lib/format-currency";
 import { stringToColor } from "@/lib/color";
-import { OptionGroupKind } from "@/generated/prisma/enums";
+import { OptionGroupKind, ProductMediaKind } from "@/generated/prisma/enums";
 import { EntityDialog } from "@/components/ui/entity-dialog";
+import type { ProductTypeValue } from "@/constants/product-types";
 import { useProductOptionGroups } from "./helper";
 import { OptionGroupDialog } from "./option-group-dialog";
 import { OptionDialog } from "./option-dialog";
@@ -20,12 +27,24 @@ const KIND_ICON: Record<OptionGroupKind, typeof Circle> = {
   SIZE: Ruler,
 };
 
-export function OptionGroupsManager({ productId }: { productId: string }) {
+export function OptionGroupsManager({
+  productId,
+  productType,
+}: {
+  productId: string;
+  productType: ProductTypeValue;
+}) {
   const t = useTranslations("admin.products.optionGroups");
   const tOption = useTranslations("admin.products.options");
   const locale = useLocale();
-  const { list, groupActions, groupDialog, optionActions, optionDialog, deleteConfirmDialog } =
-    useProductOptionGroups(productId);
+  const {
+    list,
+    groupActions,
+    groupDialog,
+    optionActions,
+    optionDialog,
+    deleteConfirmDialog,
+  } = useProductOptionGroups(productId);
 
   return (
     <Card>
@@ -45,15 +64,22 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        {list.isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+        {list.isLoading && (
+          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        )}
 
         {list.groups.map((group) => {
           const KindIcon = KIND_ICON[group.kind];
           return (
-            <div key={group.id} className="flex flex-col gap-3 rounded-lg bg-muted/40 p-4">
+            <div
+              key={group.id}
+              className="flex flex-col gap-3 rounded-lg bg-muted/40 p-4"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{getLocalizedField(group.nameI18n, locale)}</span>
+                  <span className="font-medium">
+                    {getLocalizedField(group.nameI18n, locale)}
+                  </span>
                   <Badge variant="outline">
                     <KindIcon className="size-3" />
                     {t(`kind.${group.kind}`)}
@@ -61,57 +87,101 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
                   <Badge variant="secondary">#{group.sortOrder}</Badge>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => groupActions.openEdit(group)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => groupActions.openEdit(group)}
+                  >
                     {t("edit")}
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={() => groupActions.delete(group)}>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => groupActions.delete(group)}
+                  >
                     {t("delete")}
                   </Button>
                 </div>
               </div>
 
               <div className="flex flex-col gap-1 rounded-md bg-background">
-                {group.options.map((option) => (
-                  <div
-                    key={option.id}
-                    className="flex items-center justify-between border-b border-border/60 px-3 py-2 text-sm last:border-b-0"
-                  >
-                    <span className="flex items-center gap-2">
-                      {group.kind === OptionGroupKind.BEAD_CATALOG && (
-                        <span
-                          className="size-3 shrink-0 rounded-full ring-1 ring-foreground/10"
-                          style={{ backgroundColor: stringToColor(option.meshRef ?? option.id) }}
-                        />
-                      )}
-                      {getLocalizedField(option.labelI18n, locale)}
-                      <span className="text-muted-foreground">
-                        +{formatCurrency(option.priceDelta)}
-                        {option.meshRef ? ` · ${option.meshRef}` : ""}
-                        {group.kind === OptionGroupKind.SIZE && option.beadCount
-                          ? ` · ${tOption("beadCountLabel", { count: option.beadCount })}`
-                          : ""}
-                        {option.inventoryItem ? ` · ${tOption("stockLabel", { stock: option.inventoryItem.stock })}` : ""}
+                {group.options.map((option) => {
+                  const primaryImage =
+                    option.media.find(
+                      (item) =>
+                        item.kind === ProductMediaKind.IMAGE && item.isPrimary,
+                    ) ??
+                    option.media.find(
+                      (item) => item.kind === ProductMediaKind.IMAGE,
+                    );
+                  const hasModel = option.media.some(
+                    (item) => item.kind === ProductMediaKind.MODEL,
+                  );
+                  return (
+                    <div
+                      key={option.id}
+                      className="flex items-center justify-between border-b border-border/60 px-3 py-2 text-sm last:border-b-0"
+                    >
+                      <span className="flex items-center gap-2">
+                        {primaryImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={primaryImage.url}
+                            alt=""
+                            className="size-6 shrink-0 rounded-full object-cover ring-1 ring-foreground/10"
+                          />
+                        ) : (
+                          group.kind === OptionGroupKind.BEAD_CATALOG && (
+                            <span
+                              className="size-3 shrink-0 rounded-full ring-1 ring-foreground/10"
+                              style={{
+                                backgroundColor: stringToColor(
+                                  option.meshRef ?? option.id,
+                                ),
+                              }}
+                            />
+                          )
+                        )}
+                        {getLocalizedField(option.labelI18n, locale)}
+                        <span className="text-muted-foreground">
+                          +{formatCurrency(option.priceDelta)}
+                          {option.meshRef ? ` · ${option.meshRef}` : ""}
+                          {group.kind === OptionGroupKind.SIZE &&
+                          option.beadCount
+                            ? ` · ${tOption("beadCountLabel", { count: option.beadCount })}`
+                            : ""}
+                          {option.inventoryItem
+                            ? ` · ${tOption("stockLabel", { stock: option.inventoryItem.stock })}`
+                            : ""}
+                        </span>
+                        {hasModel && (
+                          <Badge variant="outline">
+                            {tOption("hasModelBadge")}
+                          </Badge>
+                        )}
                       </span>
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => optionActions.openEdit(group.id, group.kind, option)}
-                      >
-                        {tOption("edit")}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => optionActions.delete(option)}
-                      >
-                        {tOption("delete")}
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={() =>
+                            optionActions.openEdit(group.id, group.kind, option)
+                          }
+                        >
+                          {tOption("edit")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => optionActions.delete(option)}
+                        >
+                          {tOption("delete")}
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -133,6 +203,7 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
           if (!open) groupDialog.onClose();
         }}
         productId={productId}
+        productType={productType}
         group={groupDialog.editing}
         onSaved={list.reload}
       />
@@ -144,6 +215,7 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
           }}
           groupId={optionDialog.editing.groupId}
           groupKind={optionDialog.editing.groupKind}
+          productType={productType}
           option={optionDialog.editing.option}
           onSaved={list.reload}
         />
@@ -158,7 +230,9 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
         description={
           deleteConfirmDialog.deleteError ??
           (deleteConfirmDialog.pendingDelete
-            ? t("confirmDeleteDescription", { name: deleteConfirmDialog.pendingDelete.label })
+            ? t("confirmDeleteDescription", {
+                name: deleteConfirmDialog.pendingDelete.label,
+              })
             : undefined)
         }
         footer={
@@ -166,7 +240,10 @@ export function OptionGroupsManager({ productId }: { productId: string }) {
             <Button variant="outline" onClick={deleteConfirmDialog.onClose}>
               {t("cancel")}
             </Button>
-            <Button variant="destructive" onClick={deleteConfirmDialog.onConfirm}>
+            <Button
+              variant="destructive"
+              onClick={deleteConfirmDialog.onConfirm}
+            >
               {t("delete")}
             </Button>
           </>
