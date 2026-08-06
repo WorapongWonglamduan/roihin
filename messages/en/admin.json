@@ -22,6 +22,7 @@
     "products": "Products",
     "inventory": "Inventory",
     "orders": "Orders",
+    "shipments": "Shipments",
     "settings": "Settings",
     "logout": "Log out"
   },
@@ -311,6 +312,38 @@
         "percentage": "Percentage (%)",
         "fixed_amount": "Fixed amount (THB)"
       }
+    }
+  },
+  "shipments": {
+    "title": "Shipments",
+    "itemCount": "{count} items",
+    "empty": "No orders need shipping yet",
+    "loading": "Loading...",
+    "edit": "Manage",
+    "save": "Save",
+    "saving": "Saving...",
+    "backToList": "Back to shipments",
+    "editTitle": "Manage shipment {order}",
+    "orderStatusLabel": "Order status",
+    "notSet": "Not set",
+    "columns": {
+      "order": "Order",
+      "customer": "Customer",
+      "orderStatus": "Order status",
+      "courier": "Courier",
+      "trackingNumber": "Tracking number",
+      "shipmentStatus": "Shipment status"
+    },
+    "fields": {
+      "courier": "Courier",
+      "trackingNumber": "Tracking number",
+      "status": "Shipment status"
+    },
+    "shipmentStatus": {
+      "preparing": "Preparing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "returned": "Returned"
     }
   }
 }
