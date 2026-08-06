@@ -5,7 +5,14 @@ import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCartStore } from "@/stores/useCartStore";
-import { shippingAddressSchema, shippingAddressDefaultValues, type ShippingAddressValues } from "./config";
+import {
+  shippingAddressSchema,
+  shippingAddressDefaultValues,
+  paymentSlipSchema,
+  paymentSlipDefaultValues,
+  type ShippingAddressValues,
+  type PaymentSlipValues,
+} from "./config";
 
 export function useCheckoutPage() {
   const { data: session, status } = useSession();
@@ -17,9 +24,40 @@ export function useCheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
 
+  const [isSlipSubmitting, setIsSlipSubmitting] = useState(false);
+  const [slipSubmitError, setSlipSubmitError] = useState<string | null>(null);
+  const [slipSubmitted, setSlipSubmitted] = useState(false);
+
   const form = useForm<ShippingAddressValues>({
     resolver: zodResolver(shippingAddressSchema as never),
     defaultValues: shippingAddressDefaultValues,
+  });
+
+  const slipForm = useForm<PaymentSlipValues>({
+    resolver: zodResolver(paymentSlipSchema as never),
+    defaultValues: paymentSlipDefaultValues,
+  });
+
+  const submitSlip = slipForm.handleSubmit(async (values) => {
+    if (!orderId) return;
+    setIsSlipSubmitting(true);
+    setSlipSubmitError(null);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/payment-slip`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message ?? `Failed (${res.status})`);
+      }
+      setSlipSubmitted(true);
+    } catch (err) {
+      setSlipSubmitError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsSlipSubmitting(false);
+    }
   });
 
   useEffect(() => {
@@ -72,5 +110,12 @@ export function useCheckoutPage() {
     cart: { items, total },
     form: { control: form.control, submit, isSubmitting, submitError },
     result: { orderId },
+    slipForm: {
+      control: slipForm.control,
+      submit: submitSlip,
+      isSubmitting: isSlipSubmitting,
+      submitError: slipSubmitError,
+      submitted: slipSubmitted,
+    },
   };
 }

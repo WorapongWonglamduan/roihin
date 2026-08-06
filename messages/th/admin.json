@@ -193,6 +193,18 @@
       "shipped": "จัดส่งแล้ว",
       "completed": "สำเร็จ",
       "cancelled": "ยกเลิก"
+    },
+    "payment": {
+      "title": "การชำระเงิน",
+      "noSlipYet": "ลูกค้ายังไม่ได้แนบสลิปโอนเงิน",
+      "approve": "อนุมัติการชำระเงิน",
+      "approving": "กำลังอนุมัติ...",
+      "reject": "ปฏิเสธ",
+      "confirmReject": "ยืนยันการปฏิเสธ",
+      "cancel": "ยกเลิก",
+      "rejectReasonPlaceholder": "ระบุเหตุผลที่ปฏิเสธ เช่น ยอดเงินไม่ตรง",
+      "approvedAt": "อนุมัติเมื่อ {date}",
+      "rejectedReason": "ปฏิเสธ: {reason}"
     }
   }
 }

@@ -10,14 +10,15 @@ datasource db {
 // ---------- Staff / RBAC ----------
 
 model StaffUser {
-  id           String          @id @default(cuid())
-  email        String          @unique
-  passwordHash String
-  name         String
-  isActive     Boolean         @default(true)
-  roles        StaffUserRole[]
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String
+  name           String
+  isActive       Boolean         @default(true)
+  roles          StaffUserRole[]
+  approvedOrders Order[]         @relation("PaymentApprovedBy")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 model Role {
@@ -181,6 +182,14 @@ model Order {
   shipment        Shipment?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+
+  // Manual payment approval — customer uploads a bank-transfer slip after checkout, staff
+  // verifies it and approves/rejects (no payment gateway yet, see CLAUDE.md's payments note).
+  paymentSlipUrl        String?
+  paymentApprovedAt     DateTime?
+  paymentApprovedById   String?
+  paymentApprovedBy     StaffUser? @relation("PaymentApprovedBy", fields: [paymentApprovedById], references: [id])
+  paymentRejectedReason String?
 }
 
 model OrderItem {

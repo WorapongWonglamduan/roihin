@@ -78,6 +78,14 @@
     "empty": "Your cart is empty",
     "successTitle": "Order placed",
     "successMessage": "Your order is awaiting payment. Order ID: {orderId}",
-    "backToShop": "Back to shop"
+    "backToShop": "Back to shop",
+    "slipUpload": {
+      "title": "Attach payment slip",
+      "description": "Upload your bank transfer slip so an admin can verify and confirm your order.",
+      "fieldLabel": "Payment slip",
+      "submit": "Submit slip",
+      "submitting": "Submitting slip...",
+      "pendingReview": "Slip received — waiting for admin to review your payment."
+    }
   }
 }

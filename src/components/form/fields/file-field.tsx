@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { FileFieldConfig } from "@/components/form/field-config";
 import { resolveFieldErrorMessage } from "@/components/form/field-error-message";
+import { UPLOAD_PURPOSE } from "@/constants/upload-purpose";
 
 export function FileField({
   config,
@@ -74,6 +75,7 @@ export function FileField({
               try {
                 const formData = new FormData();
                 formData.append("file", file);
+                formData.append("purpose", config.purpose ?? UPLOAD_PURPOSE.MEDIA);
                 const res = await fetch("/api/media/upload", { method: "POST", body: formData });
                 if (!res.ok) {
                   const body = await res.json().catch(() => ({}));

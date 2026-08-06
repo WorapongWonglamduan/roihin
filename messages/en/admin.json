@@ -193,6 +193,18 @@
       "shipped": "Shipped",
       "completed": "Completed",
       "cancelled": "Cancelled"
+    },
+    "payment": {
+      "title": "Payment",
+      "noSlipYet": "The customer hasn't uploaded a payment slip yet.",
+      "approve": "Approve payment",
+      "approving": "Approving...",
+      "reject": "Reject",
+      "confirmReject": "Confirm rejection",
+      "cancel": "Cancel",
+      "rejectReasonPlaceholder": "State a reason, e.g. amount doesn't match",
+      "approvedAt": "Approved at {date}",
+      "rejectedReason": "Rejected: {reason}"
     }
   }
 }
