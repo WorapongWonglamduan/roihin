@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, PackageOpen, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,12 +13,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EntityDialog } from "@/components/ui/entity-dialog";
+import { RoleFormDialog } from "../other/role-form-dialog";
 import { useRolesListPage } from "./helper";
 
 export function RolesList() {
   const t = useTranslations("admin.settings.roles");
   const tCommon = useTranslations("common");
-  const { table, pagination, actions, dialog } = useRolesListPage();
+  const { table, pagination, actions, dialog, formDialog } = useRolesListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -35,7 +35,7 @@ export function RolesList() {
             </div>
           </div>
           <CardAction>
-            <Button nativeButton={false} render={<Link href="/admin/settings/roles/add" />}>
+            <Button onClick={actions.openCreate}>
               <Plus />
               {t("addButton")}
             </Button>
@@ -79,7 +79,7 @@ export function RolesList() {
                               <span className="sr-only">{tCommon("actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem render={<Link href={`/admin/settings/roles/edit/${role.id}`} />}>
+                              <DropdownMenuItem onClick={() => actions.openEdit(role)}>
                                 <Pencil />
                                 {t("edit")}
                               </DropdownMenuItem>
@@ -147,6 +147,15 @@ export function RolesList() {
             </Button>
           </>
         }
+      />
+
+      <RoleFormDialog
+        open={formDialog.open}
+        onOpenChange={(open) => {
+          if (!open) formDialog.onClose();
+        }}
+        editing={formDialog.editing}
+        onSaved={formDialog.onSaved}
       />
     </div>
   );

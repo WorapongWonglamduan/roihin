@@ -21,6 +21,19 @@ export function useUsersListPage() {
   const [pendingDelete, setPendingDelete] = useState<StaffUserListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const formDialog = useDisclosure();
+  const [editing, setEditing] = useState<StaffUserListItem | null>(null);
+
+  function openCreate() {
+    setEditing(null);
+    formDialog.open();
+  }
+
+  function openEdit(item: StaffUserListItem) {
+    setEditing(item);
+    formDialog.open();
+  }
+
   function requestDelete(item: StaffUserListItem) {
     setPendingDelete(item);
     setDeleteError(null);
@@ -50,7 +63,7 @@ export function useUsersListPage() {
   return {
     table: { items: list.items, isLoading: list.isLoading, error: list.error },
     pagination: { page: list.page, setPage: list.setPage, total: list.total, limit: list.limit },
-    actions: { requestDelete },
+    actions: { requestDelete, openCreate, openEdit },
     dialog: {
       open: deleteDialog.isOpen,
       pendingDelete,
@@ -58,5 +71,6 @@ export function useUsersListPage() {
       onClose: closeDeleteDialog,
       onConfirm: confirmDelete,
     },
+    formDialog: { open: formDialog.isOpen, editing, onClose: formDialog.close, onSaved: list.reload },
   };
 }
