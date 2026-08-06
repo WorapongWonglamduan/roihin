@@ -292,6 +292,43 @@ empty values. Fix: `await import(...)` the prisma-dependent modules dynamically,
   `UserRole` (permission strings `"resource.action"`, RBAC per l-corner-manage's pattern)
 - `SavedDesign` — optional: let a logged-in customer save/reorder a configuration
 
+## Product types — one `Product` table + enum, not separate models per type
+
+`Product.type` is a real Postgres enum (`ProductType { SIMPLE VARIANT CONFIGURATOR }`), a
+create-time-only decision surfaced as a 3-card picker in `ProductManageDialog`
+(`src/components/pages/products/other/product-manage-dialog.tsx`):
+
+- `SIMPLE` — finished product, no options at all.
+- `VARIANT` — has `OptionGroup`s (size/color/etc.), each `Option` may carry an `imageUrl` (a photo
+  of that variant).
+- `CONFIGURATOR` — has `OptionGroup`s where each `Option` may carry a `modelUrl` (a standalone
+  `.glb`), rendered in the 3D configurator in place of the procedural placeholder mesh (see
+  `src/components/three/option-model.tsx`).
+
+This was deliberately checked against `l-corner-manage`'s `Product`/`ProductType` model (it faces
+the same "different kinds of things, one product concept" question — วัตถุดิบ/ภาชนะ vs. finished
+goods) before building it, not designed in isolation:
+
+- l-corner-manage itself consolidated *toward* one `Product` table with a discriminator (removed a
+  separate `RawMaterial` model, removed `ProductUnit`) — confirming a single table + discriminator
+  is the right shape here too, not a smell to fix.
+- Their discriminator is a FK to a `ProductType` *lookup table* (customizable label/icon/sort per
+  shop) rather than a real enum — a deliberate trade-off for their multi-tenant needs, and one that
+  already caused a real production bug (a stringly-typed value drifted out of sync). Roihin has no
+  per-shop customization requirement, so it uses a real Postgres `enum` instead — same
+  discriminator pattern, no lookup-table indirection, and the DB itself rejects an invalid value.
+- Their actual rule for *when* to split a "product-like" concept into a genuinely separate
+  page/model (their `settings/ingredients-and-containers/` vs. `products/`) is how different the
+  fields/workflow are (no price/category, feeds a recipe instead of being sold directly) — not how
+  many types exist. `SIMPLE`/`VARIANT`/`CONFIGURATOR` share identical base fields and differ only
+  in whether `OptionGroupsManager` renders and what media field an `Option` gets, so one
+  type-conditional form clears their own bar for "keep it one form."
+
+**If a future need looks like real raw-material/component tracking** (bulk-purchased loose stones/
+findings, distinct from the sellable `Option` catalog, with no direct selling price) — *that* is
+the signal to split into an l-corner-manage-style separate admin page over a shared table, not
+another `ProductType` value.
+
 ## Pricing
 
 Single pricing function (`lib/pricing/calculate-price.ts`): `total = product.basePrice +
@@ -403,11 +440,21 @@ shape as a plain text field to the rest of the form/schema.
 
 ## Git workflow
 
+Confirmed against a real push + PR (`feature/product-manage-dialog` → `develop`,
+[#1](https://github.com/WorapongWonglamduan/roihin/pull/1)) — this is the actual process, not
+just a stated convention:
+
 - `main` — production.
 - `develop` — integration branch; feature branches (`feature/<name>`/`fix/<name>`) branch off
   `develop` and PR back into it.
 - `develop` → `main` is its own PR when ready to ship.
 - Write PR titles/descriptions in Thai.
-
-(Adjust this section if it doesn't match how this repo actually gets pushed/deployed once CI is
-set up — it's a starting convention, not verified against a deploy pipeline yet.)
+- `develop` didn't exist on `origin` until the first PR needed it as a base — earlier
+  "`Merge X into develop`" commits in the log were local merges, never pushed. Both `develop`
+  and each feature/fix branch now need `git push -u origin <branch>` before `gh pr create` can
+  target them; a feature branch merged locally-only won't have a PR to point to.
+- One commit per feature/fix branch (`feat: ...`/`fix: ...`, imperative summary + a body
+  explaining *why*, not what — see recent log for the established tone), left for GitHub to
+  squash/merge into `develop` via the PR rather than merging locally first.
+- `gh pr create --base develop --head <branch> --title "..." --body "..."` — title and body in
+  Thai; body follows the Summary + Test plan shape (see PR #1).

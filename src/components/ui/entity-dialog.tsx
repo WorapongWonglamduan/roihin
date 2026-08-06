@@ -49,7 +49,7 @@ export function EntityDialog({
         {/* min-h-0 lets this row actually shrink within its 1fr track instead of forcing the
             grid taller; min-w-0 stops wide content (e.g. a table) from forcing it wider — both
             are the standard fix for grid/flex children ignoring their container's constraints. */}
-        <div className="min-h-0 min-w-0 overflow-y-auto">{children}</div>
+        <div className="min-h-0 min-w-0 overflow-y-auto pr-1">{children}</div>
         {footer && <DialogFooter>{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>

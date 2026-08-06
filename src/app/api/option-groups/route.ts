@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const data = await prisma.optionGroup.findMany({
     where: { productId },
     orderBy: { sortOrder: "asc" },
-    include: { options: { include: { inventoryItem: true } } },
+    include: { options: { include: { inventoryItem: true, media: { orderBy: { sortOrder: "asc" } } } } },
   });
 
   return NextResponse.json({ data });

@@ -25,8 +25,8 @@ function isWebglSupported(): boolean {
 }
 
 interface ConfiguratorCanvasProps {
-  beads: { id: string; color: string }[];
-  cords: { id: string; color: string }[];
+  beads: { id: string; color: string; modelUrl: string | null }[];
+  cords: { id: string; color: string; modelUrl: string | null }[];
   selectedBeadIndex: number | null;
   onSelectBead?: (index: number) => void;
   fallbackImageUrl?: string;

@@ -50,7 +50,8 @@
     "addButton": "เพิ่มสินค้า",
     "addTitle": "เพิ่มสินค้าใหม่",
     "editTitle": "แก้ไขสินค้า",
-    "backToList": "กลับไปหน้ารายการสินค้า",
+    "doneButton": "เสร็จสิ้น",
+    "basicInfoTitle": "ข้อมูลพื้นฐาน",
     "searchPlaceholder": "ค้นหาจาก slug",
     "itemCount": "{count} รายการ",
     "empty": "ยังไม่มีสินค้า",
@@ -65,10 +66,21 @@
     "confirmDeleteTitle": "ยืนยันการลบสินค้า",
     "confirmDeleteDescription": "ต้องการลบสินค้า \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
     "stockTrackedViaOptionsNote": "สต็อกของสินค้านี้ถูกติดตามแยกเป็นรายตัวเลือก (option) ด้านล่างแล้ว ไม่ใช่ที่นี่",
-    "editBasicInfo": "แก้ไขข้อมูลพื้นฐาน",
-    "isCustomizableLabel": "สินค้านี้ปรับแต่งได้ (มีตัวเลือก)",
-    "isCustomizableHintOn": "หลังบันทึกแล้ว ไปที่หน้าจัดการสินค้าเพื่อเพิ่มตัวเลือก (ไซส์/สาย/เม็ดหิน) ได้",
-    "isCustomizableHintOff": "สินค้านี้จะไม่มีตัวเลือกให้ปรับแต่ง เปิดขายได้ทันทีหลังบันทึก",
+    "type": {
+      "label": "ประเภทสินค้า",
+      "SIMPLE": {
+        "title": "สินค้าสำเร็จรูป",
+        "description": "ไม่มีตัวเลือกให้ปรับแต่ง เปิดขายได้ทันทีหลังบันทึก"
+      },
+      "VARIANT": {
+        "title": "สำเร็จรูป มีตัวเลือก",
+        "description": "เช่น ไซส์ สี — เพิ่มรูปภาพให้แต่ละตัวเลือกได้"
+      },
+      "CONFIGURATOR": {
+        "title": "ปรับแต่งได้เต็มรูปแบบ (3D)",
+        "description": "ลูกค้าปรับแต่งได้บนโมเดล 3D — เพิ่มโมเดลให้แต่ละตัวเลือกได้"
+      }
+    },
     "columns": {
       "name": "ชื่อสินค้า",
       "slug": "Slug",
@@ -81,8 +93,7 @@
       "description": "คำอธิบาย",
       "basePrice": "ราคาเริ่มต้น",
       "isActive": "เปิดขาย",
-      "requiresModel": "ต้องการโมเดล 3D",
-      "stockQuantity": "จำนวนคงเหลือในสต็อก"
+      "requiresModel": "ต้องการโมเดล 3D"
     },
     "media": {
       "title": "รูปภาพ/โมเดล 3D",
@@ -135,10 +146,13 @@
         "priceDelta": "ราคาเพิ่ม",
         "meshRef": "ชื่อ mesh/material ใน 3D model",
         "beadCount": "จำนวนลูกปัด",
-        "stockQuantity": "จำนวนคงเหลือในสต็อก"
+        "stockQuantity": "จำนวนคงเหลือในสต็อก",
+        "imageUrl": "รูปภาพของตัวเลือกนี้",
+        "modelUrl": "โมเดล 3D ของตัวเลือกนี้ (.glb)"
       },
       "beadCountLabel": "{count} เม็ด",
-      "stockLabel": "สต็อก: {stock}"
+      "stockLabel": "สต็อก: {stock}",
+      "hasModelBadge": "มีโมเดล 3D"
     }
   },
   "inventory": {
