@@ -10,15 +10,16 @@ datasource db {
 // ---------- Staff / RBAC ----------
 
 model StaffUser {
-  id             String          @id @default(cuid())
-  email          String          @unique
-  passwordHash   String
-  name           String
-  isActive       Boolean         @default(true)
-  roles          StaffUserRole[]
-  approvedOrders Order[]         @relation("PaymentApprovedBy")
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id               String          @id @default(cuid())
+  email            String          @unique
+  passwordHash     String
+  name             String
+  isActive         Boolean         @default(true)
+  roles            StaffUserRole[]
+  approvedOrders   Order[]         @relation("PaymentApprovedBy")
+  stockAdjustments StockMovement[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 }
 
 model Role {
@@ -146,12 +147,43 @@ model Option {
 }
 
 model InventoryItem {
-  id        String   @id @default(cuid())
-  nameI18n  Json
-  stock     Int      @default(0)
-  option    Option?
-  product   Product?
-  updatedAt DateTime @updatedAt
+  id                String          @id @default(cuid())
+  nameI18n          Json
+  stock             Int             @default(0)
+  // Below this many units, the dashboard/list flag this item as low stock. Null = fall back to
+  // the global LOW_STOCK_THRESHOLD constant (src/constants/inventory.ts).
+  lowStockThreshold Int?
+  option            Option?
+  product           Product?
+  movements         StockMovement[]
+  updatedAt         DateTime        @updatedAt
+}
+
+// order: decremented at checkout (POST /api/orders). restock: incremented when an order is
+// cancelled. manual_adjustment: admin's "adjust stock" page.
+enum StockMovementType {
+  order
+  restock
+  manual_adjustment
+}
+
+// Append-only ledger — every stock mutation writes one of these alongside it, so "why did this
+// change" is always answerable. Deliberately lighter than a multi-warehouse system: no location
+// dimension, no reason-code table, just enough to see delta/before/after/reference/note.
+model StockMovement {
+  id              String            @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem     @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  type            StockMovementType
+  delta           Int
+  quantityBefore  Int
+  quantityAfter   Int
+  orderId         String?
+  order           Order?            @relation(fields: [orderId], references: [id])
+  note            String? // required (enforced app-side) for manual_adjustment
+  createdById     String? // StaffUser for manual_adjustment; null for order/restock (system-driven)
+  createdBy       StaffUser?        @relation(fields: [createdById], references: [id])
+  createdAt       DateTime          @default(now())
 }
 
 // ---------- Orders ----------
@@ -167,21 +199,22 @@ enum OrderStatus {
 }
 
 model Order {
-  id              String      @id @default(cuid())
+  id              String          @id @default(cuid())
   customerId      String
-  status          OrderStatus @default(pending_payment)
-  totalPrice      Decimal     @db.Decimal(10, 2)
+  status          OrderStatus     @default(pending_payment)
+  totalPrice      Decimal         @db.Decimal(10, 2)
   // Snapshotted at checkout time (name, phone, address lines) — deliberately not a live
   // reference to a mutable Customer address, so past orders don't change if the customer
   // edits their saved address later.
   shippingAddress Json
   promotionId     String?
-  customer        Customer    @relation(fields: [customerId], references: [id])
-  promotion       Promotion?  @relation(fields: [promotionId], references: [id])
+  customer        Customer        @relation(fields: [customerId], references: [id])
+  promotion       Promotion?      @relation(fields: [promotionId], references: [id])
   items           OrderItem[]
   shipment        Shipment?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  stockMovements  StockMovement[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   // Manual payment approval — customer uploads a bank-transfer slip after checkout, staff
   // verifies it and approves/rejects (no payment gateway yet, see CLAUDE.md's payments note).
@@ -193,7 +226,7 @@ model Order {
 }
 
 model OrderItem {
-  id            String   @id @default(cuid())
+  id            String  @id @default(cuid())
   orderId       String
   productId     String
   // ProductCustomization: { sizeOptionId: string | null, wholePiece: { [optionGroupId]: optionId },
@@ -201,10 +234,10 @@ model OrderItem {
   // — validated inline in app/api/orders/route.ts
   customization Json
   snapshotUrl   String? // rendered canvas snapshot, for admin QC before production
-  unitPrice     Decimal  @db.Decimal(10, 2)
-  quantity      Int      @default(1)
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product       Product  @relation(fields: [productId], references: [id])
+  unitPrice     Decimal @db.Decimal(10, 2)
+  quantity      Int     @default(1)
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product @relation(fields: [productId], references: [id])
 }
 
 enum ShipmentStatus {

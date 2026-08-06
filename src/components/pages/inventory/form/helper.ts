@@ -29,7 +29,11 @@ export function useInventoryFormPage(inventoryId?: string) {
     fetch(`/api/inventory/${inventoryId}`)
       .then((res) => res.json())
       .then((inventoryItem) => {
-        form.reset({ nameI18n: inventoryItem.nameI18n, stock: inventoryItem.stock });
+        form.reset({
+          nameI18n: inventoryItem.nameI18n,
+          stock: inventoryItem.stock,
+          lowStockThreshold: inventoryItem.lowStockThreshold ?? undefined,
+        });
       })
       .finally(() => setIsLoadingInitial(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps

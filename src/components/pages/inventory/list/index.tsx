@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { Boxes, MoreHorizontal, PackageOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import { Boxes, MoreHorizontal, PackageOpen, Pencil, Plus, Scale, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LOW_STOCK_THRESHOLD } from "@/constants/inventory";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,7 +82,14 @@ export function InventoryList() {
                       <TableCell className="font-medium">
                         {getLocalizedField(inventoryItem.nameI18n, locale)}
                       </TableCell>
-                      <TableCell>{inventoryItem.stock}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <span>{inventoryItem.stock}</span>
+                          {inventoryItem.stock < (inventoryItem.lowStockThreshold ?? LOW_STOCK_THRESHOLD) && (
+                            <Badge variant="destructive">{t("lowStockBadge")}</Badge>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {inventoryItem.product
                           ? getLocalizedField(inventoryItem.product.nameI18n, locale)
@@ -103,6 +112,12 @@ export function InventoryList() {
                               >
                                 <Pencil />
                                 {t("edit")}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                render={<Link href={`/admin/inventory/adjust/${inventoryItem.id}`} />}
+                              >
+                                <Scale />
+                                {t("adjustStock")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant="destructive"

@@ -174,17 +174,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const order = await prisma.$transaction(async (tx) => {
-      for (const [inventoryItemId, needed] of demand) {
-        const result = await tx.inventoryItem.updateMany({
-          where: { id: inventoryItemId, stock: { gte: needed } },
-          data: { stock: { decrement: needed } },
-        });
-        if (result.count === 0) {
-          throw new StockConflictError();
-        }
-      }
-
-      return tx.order.create({
+      const createdOrder = await tx.order.create({
         data: {
           customerId: session.user.id,
           status: "pending_payment",
@@ -193,6 +183,32 @@ export async function POST(req: NextRequest) {
           items: { create: preparedItems },
         },
       });
+
+      for (const [inventoryItemId, needed] of demand) {
+        const result = await tx.inventoryItem.updateMany({
+          where: { id: inventoryItemId, stock: { gte: needed } },
+          data: { stock: { decrement: needed } },
+        });
+        if (result.count === 0) {
+          throw new StockConflictError();
+        }
+
+        // One more read for the post-decrement value — updateMany (needed for the guarded
+        // WHERE stock >= needed check) doesn't return the updated row itself.
+        const updated = await tx.inventoryItem.findUniqueOrThrow({ where: { id: inventoryItemId } });
+        await tx.stockMovement.create({
+          data: {
+            inventoryItemId,
+            type: "order",
+            delta: -needed,
+            quantityBefore: updated.stock + needed,
+            quantityAfter: updated.stock,
+            orderId: createdOrder.id,
+          },
+        });
+      }
+
+      return createdOrder;
     });
 
     return NextResponse.json(order, { status: 201 });

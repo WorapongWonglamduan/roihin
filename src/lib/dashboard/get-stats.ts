@@ -24,13 +24,15 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [todayOrders, pendingOrderCount, lowStockCount, recentOrders] = await Promise.all([
+  const [todayOrders, pendingOrderCount, stockLevels, recentOrders] = await Promise.all([
     prisma.order.findMany({
       where: { createdAt: { gte: startOfToday }, status: { not: OrderStatus.cancelled } },
       select: { totalPrice: true },
     }),
     prisma.order.count({ where: { status: { in: PENDING_STATUSES } } }),
-    prisma.inventoryItem.count({ where: { stock: { lt: LOW_STOCK_THRESHOLD } } }),
+    // Per-item threshold can't be expressed as a plain `where` (comparing one column against
+    // another column's value with a fallback) — fine to filter in JS at this shop's scale.
+    prisma.inventoryItem.findMany({ select: { stock: true, lowStockThreshold: true } }),
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
       take: 8,
@@ -42,7 +44,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     todayOrderCount: todayOrders.length,
     todayRevenue: todayOrders.reduce((sum, order) => sum + Number(order.totalPrice), 0),
     pendingOrderCount,
-    lowStockCount,
+    lowStockCount: stockLevels.filter((item) => item.stock < (item.lowStockThreshold ?? LOW_STOCK_THRESHOLD)).length,
     // Consumed directly server-side (not over JSON like the API routes, which serialize Decimal
     // to string implicitly) — convert explicitly so recentOrders matches DashboardStats' shape.
     recentOrders: recentOrders.map((order) => ({ ...order, totalPrice: order.totalPrice.toString() })),

@@ -29,7 +29,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const inventoryItem = await prisma.inventoryItem.update({
     where: { id },
-    data: { nameI18n: body.nameI18n, stock: Math.max(0, Math.floor(Number(body.stock) || 0)) },
+    data: {
+      nameI18n: body.nameI18n,
+      stock: Math.max(0, Math.floor(Number(body.stock) || 0)),
+      lowStockThreshold: body.lowStockThreshold != null && body.lowStockThreshold !== "" ? Math.max(0, Math.floor(Number(body.lowStockThreshold))) : null,
+    },
   });
 
   return NextResponse.json(inventoryItem);

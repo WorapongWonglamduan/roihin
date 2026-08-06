@@ -154,6 +154,8 @@
     "cancel": "Cancel",
     "confirmDeleteTitle": "Delete inventory item",
     "confirmDeleteDescription": "Delete \"{name}\"? This action cannot be undone.",
+    "adjustStock": "Adjust stock",
+    "lowStockBadge": "Low stock",
     "columns": {
       "name": "Material name",
       "stock": "Stock",
@@ -161,7 +163,35 @@
     },
     "fields": {
       "name": "Material name",
-      "stock": "Stock"
+      "stock": "Stock",
+      "lowStockThreshold": "Low-stock threshold (blank = use the shop default)"
+    },
+    "adjust": {
+      "title": "Adjust stock: {name}",
+      "backToList": "Back to inventory",
+      "loading": "Loading...",
+      "currentStock": "Current stock",
+      "directionIn": "Stock in",
+      "directionOut": "Stock out",
+      "quantityLabel": "Quantity",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "e.g. new stock received, recount, damaged/lost",
+      "submit": "Save adjustment",
+      "submitting": "Saving...",
+      "historyTitle": "Stock history",
+      "historyEmpty": "No history yet",
+      "historyColumns": {
+        "date": "Date",
+        "type": "Type",
+        "delta": "Change",
+        "after": "Balance after",
+        "note": "Note"
+      },
+      "historyType": {
+        "order": "Order deduction",
+        "restock": "Restock (order cancelled)",
+        "manual_adjustment": "Manual adjustment"
+      }
     }
   },
   "orders": {
