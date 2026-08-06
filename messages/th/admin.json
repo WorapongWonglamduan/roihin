@@ -276,7 +276,41 @@
       }
     },
     "promotions": {
-      "title": "โปรโมชัน"
+      "title": "โปรโมชัน",
+      "addButton": "เพิ่มโปรโมชัน",
+      "addTitle": "เพิ่มโปรโมชันใหม่",
+      "editTitle": "แก้ไขโปรโมชัน",
+      "backToList": "กลับไปหน้ารายการโปรโมชัน",
+      "itemCount": "{count} รายการ",
+      "empty": "ยังไม่มีโปรโมชัน",
+      "loading": "กำลังโหลด...",
+      "saving": "กำลังบันทึก...",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "cancel": "ยกเลิก",
+      "active": "ใช้งานอยู่",
+      "inactive": "ปิดใช้งาน",
+      "confirmDeleteTitle": "ยืนยันการลบโปรโมชัน",
+      "confirmDeleteDescription": "ต้องการลบโปรโมชัน \"{code}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+      "columns": {
+        "code": "โค้ด",
+        "discount": "ส่วนลด",
+        "status": "สถานะ"
+      },
+      "fields": {
+        "code": "โค้ดส่วนลด",
+        "description": "คำอธิบาย",
+        "discountType": "ประเภทส่วนลด",
+        "discountValue": "มูลค่าส่วนลด",
+        "isActive": "ใช้งานอยู่",
+        "startsAt": "เริ่มใช้งาน",
+        "endsAt": "สิ้นสุด"
+      },
+      "discountType": {
+        "percentage": "เปอร์เซ็นต์ (%)",
+        "fixed_amount": "จำนวนเงินคงที่ (บาท)"
+      }
     }
   }
 }

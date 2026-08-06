@@ -47,5 +47,7 @@ export function resolveFieldErrorMessage(
       return t("common.validation.requiredI18nText");
     case FIELD_TYPE.CHECKBOX:
       return error.message;
+    case FIELD_TYPE.DATE:
+      return t("common.validation.required");
   }
 }

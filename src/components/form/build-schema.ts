@@ -32,6 +32,10 @@ function fieldToSchema(config: FieldConfig): z.ZodTypeAny {
     }
     case FIELD_TYPE.CHECKBOX:
       return z.boolean().optional();
+    case FIELD_TYPE.DATE: {
+      const schema = z.string();
+      return config.required ? schema.min(1) : schema.optional();
+    }
     case FIELD_TYPE.I18N_TEXT: {
       const shape = Object.fromEntries(locales.map((locale) => [locale, z.string().optional()]));
       const schema = z.object(shape);
