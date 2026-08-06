@@ -4,12 +4,6 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-export interface InventoryItemInfo {
-  id: string;
-  nameI18n: Record<string, string>;
-  stock: number;
-}
-
 export interface StockMovementItem {
   id: string;
   type: "order" | "restock" | "manual_adjustment";
@@ -21,14 +15,13 @@ export interface StockMovementItem {
   createdAt: string;
 }
 
-export function useStockAdjustPage(inventoryItemId: string) {
+// inventoryItemId is null while the dialog is closed (or has no item yet) — skips fetching/
+// resets local state so reopening for a different item never shows stale data from the last one.
+export function useStockAdjustDialog(inventoryItemId: string | null, onAdjusted: () => void) {
   const tCommon = useTranslations("common");
 
-  const [item, setItem] = useState<InventoryItemInfo | null>(null);
-  const [isLoadingItem, setIsLoadingItem] = useState(true);
-
   const [movements, setMovements] = useState<StockMovementItem[]>([]);
-  const [isLoadingMovements, setIsLoadingMovements] = useState(true);
+  const [isLoadingMovements, setIsLoadingMovements] = useState(false);
 
   const [direction, setDirection] = useState<"in" | "out">("in");
   const [quantity, setQuantity] = useState("");
@@ -36,15 +29,8 @@ export function useStockAdjustPage(inventoryItemId: string) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  function loadItem() {
-    setIsLoadingItem(true);
-    fetch(`/api/inventory/${inventoryItemId}`)
-      .then((res) => res.json())
-      .then(setItem)
-      .finally(() => setIsLoadingItem(false));
-  }
-
   function loadMovements() {
+    if (!inventoryItemId) return;
     setIsLoadingMovements(true);
     fetch(`/api/inventory/${inventoryItemId}/movements?limit=20`)
       .then((res) => res.json())
@@ -53,13 +39,18 @@ export function useStockAdjustPage(inventoryItemId: string) {
   }
 
   useEffect(() => {
-    loadItem();
-    loadMovements();
+    setDirection("in");
+    setQuantity("");
+    setReason("");
+    setSubmitError(null);
+    setMovements([]);
+    if (inventoryItemId) loadMovements();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inventoryItemId]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!inventoryItemId) return;
     setIsSubmitting(true);
     setSubmitError(null);
     try {
@@ -75,8 +66,8 @@ export function useStockAdjustPage(inventoryItemId: string) {
       toast.success(tCommon("toast.saved"));
       setQuantity("");
       setReason("");
-      loadItem();
       loadMovements();
+      onAdjusted();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Unknown error");
     } finally {
@@ -85,7 +76,6 @@ export function useStockAdjustPage(inventoryItemId: string) {
   }
 
   return {
-    item: { data: item, isLoading: isLoadingItem },
     movements: { data: movements, isLoading: isLoadingMovements },
     form: { direction, setDirection, quantity, setQuantity, reason, setReason, submit, isSubmitting, submitError },
   };
