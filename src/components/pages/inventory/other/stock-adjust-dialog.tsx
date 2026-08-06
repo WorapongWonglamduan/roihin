@@ -37,7 +37,7 @@ export function StockAdjustDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t("title", { name: item ? getLocalizedField(item.nameI18n, locale) : "" })}
-      contentClassName="sm:max-w-lg max-h-[85vh] overflow-y-auto"
+      contentClassName="sm:max-w-xl"
     >
       <div className="flex flex-col gap-6">
         <p className="text-sm text-muted-foreground">
@@ -97,12 +97,15 @@ export function StockAdjustDialog({
 
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">{t("historyTitle")}</p>
+          {/* overflow-x-auto (not overflow-hidden) below — this table is the one thing in the
+              dialog that can legitimately be wider than the dialog itself (5 columns of Thai
+              text in a sm:max-w-xl box), so it scrolls on its own instead of clipping columns. */}
           {movements.isLoading ? (
             <p className="text-sm text-muted-foreground">{t("loading")}</p>
           ) : movements.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("historyEmpty")}</p>
           ) : (
-            <div className="overflow-hidden rounded-lg ring-1 ring-foreground/10">
+            <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -116,17 +119,17 @@ export function StockAdjustDialog({
                 <TableBody>
                   {movements.data.map((movement) => (
                     <TableRow key={movement.id}>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(movement.createdAt).toLocaleString(locale)}
+                      <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
+                        {new Date(movement.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <Badge variant="outline">{t(`historyType.${movement.type}`)}</Badge>
                       </TableCell>
-                      <TableCell className={movement.delta >= 0 ? "text-emerald-600" : "text-destructive"}>
+                      <TableCell className={`whitespace-nowrap ${movement.delta >= 0 ? "text-emerald-600" : "text-destructive"}`}>
                         {movement.delta >= 0 ? `+${movement.delta}` : movement.delta}
                       </TableCell>
-                      <TableCell>{movement.quantityAfter}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="whitespace-nowrap">{movement.quantityAfter}</TableCell>
+                      <TableCell className="min-w-40 text-sm text-muted-foreground">
                         {movement.note ?? "-"}
                         {movement.createdBy?.name ? ` (${movement.createdBy.name})` : ""}
                       </TableCell>

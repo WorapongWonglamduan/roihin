@@ -75,7 +75,7 @@ export function UserFormDialog({
       saveLabel={t("save")}
       savingLabel={t("saving")}
       cancelLabel={t("cancel")}
-      contentClassName="sm:max-w-lg max-h-[85vh] overflow-y-auto"
+      contentClassName="sm:max-w-lg"
     >
       <RoleCheckboxList control={control} roles={roles} />
     </EntityFormDialog>

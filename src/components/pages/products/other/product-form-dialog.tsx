@@ -82,7 +82,7 @@ export function ProductFormDialog({
       saveLabel={t("save")}
       savingLabel={t("saving")}
       cancelLabel={t("cancel")}
-      contentClassName="sm:max-w-lg max-h-[85vh] overflow-y-auto"
+      contentClassName="sm:max-w-lg"
     >
       {tracksStockViaOptions && <p className="text-sm text-muted-foreground">{t("stockTrackedViaOptionsNote")}</p>}
       {!editing && (

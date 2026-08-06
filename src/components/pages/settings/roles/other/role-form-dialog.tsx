@@ -49,7 +49,7 @@ export function RoleFormDialog({
       saveLabel={t("save")}
       savingLabel={t("saving")}
       cancelLabel={t("cancel")}
-      contentClassName="sm:max-w-lg max-h-[85vh] overflow-y-auto"
+      contentClassName="sm:max-w-lg"
     >
       <PermissionCheckboxGrid control={control} />
     </EntityFormDialog>
