@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, PackageOpen, Pencil, Percent, Plus, Trash2 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { formatCurrency } from "@/lib/format-currency";
 import { DiscountType } from "@/generated/prisma/enums";
+import { PromotionFormDialog } from "../other/promotion-form-dialog";
 import { usePromotionsListPage, type PromotionListItem } from "./helper";
 
 function formatDiscount(item: PromotionListItem) {
@@ -28,7 +28,7 @@ function formatDiscount(item: PromotionListItem) {
 export function PromotionsList() {
   const t = useTranslations("admin.settings.promotions");
   const tCommon = useTranslations("common");
-  const { table, pagination, actions, dialog } = usePromotionsListPage();
+  const { table, pagination, actions, dialog, formDialog } = usePromotionsListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -44,7 +44,7 @@ export function PromotionsList() {
             </div>
           </div>
           <CardAction>
-            <Button nativeButton={false} render={<Link href="/admin/settings/promotions/add" />}>
+            <Button onClick={actions.openCreate}>
               <Plus />
               {t("addButton")}
             </Button>
@@ -92,7 +92,7 @@ export function PromotionsList() {
                               <span className="sr-only">{tCommon("actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem render={<Link href={`/admin/settings/promotions/edit/${promotion.id}`} />}>
+                              <DropdownMenuItem onClick={() => actions.openEdit(promotion)}>
                                 <Pencil />
                                 {t("edit")}
                               </DropdownMenuItem>
@@ -160,6 +160,15 @@ export function PromotionsList() {
             </Button>
           </>
         }
+      />
+
+      <PromotionFormDialog
+        open={formDialog.open}
+        onOpenChange={(open) => {
+          if (!open) formDialog.onClose();
+        }}
+        editing={formDialog.editing}
+        onSaved={formDialog.onSaved}
       />
     </div>
   );

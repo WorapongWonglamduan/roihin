@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, PackageOpen, Pencil, Plus, Trash2, Users } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -15,12 +14,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EntityDialog } from "@/components/ui/entity-dialog";
+import { UserFormDialog } from "../other/user-form-dialog";
 import { useUsersListPage } from "./helper";
 
 export function UsersList() {
   const t = useTranslations("admin.settings.users");
   const tCommon = useTranslations("common");
-  const { table, pagination, actions, dialog } = useUsersListPage();
+  const { table, pagination, actions, dialog, formDialog } = useUsersListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -36,7 +36,7 @@ export function UsersList() {
             </div>
           </div>
           <CardAction>
-            <Button nativeButton={false} render={<Link href="/admin/settings/users/add" />}>
+            <Button onClick={actions.openCreate}>
               <Plus />
               {t("addButton")}
             </Button>
@@ -94,7 +94,7 @@ export function UsersList() {
                               <span className="sr-only">{tCommon("actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem render={<Link href={`/admin/settings/users/edit/${user.id}`} />}>
+                              <DropdownMenuItem onClick={() => actions.openEdit(user)}>
                                 <Pencil />
                                 {t("edit")}
                               </DropdownMenuItem>
@@ -162,6 +162,16 @@ export function UsersList() {
             </Button>
           </>
         }
+      />
+
+      <UserFormDialog
+        key={formDialog.editing?.id ?? "create"}
+        open={formDialog.open}
+        onOpenChange={(open) => {
+          if (!open) formDialog.onClose();
+        }}
+        editing={formDialog.editing}
+        onSaved={formDialog.onSaved}
       />
     </div>
   );

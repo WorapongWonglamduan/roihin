@@ -19,6 +19,19 @@ export function useRolesListPage() {
   const [pendingDelete, setPendingDelete] = useState<RoleListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const formDialog = useDisclosure();
+  const [editing, setEditing] = useState<RoleListItem | null>(null);
+
+  function openCreate() {
+    setEditing(null);
+    formDialog.open();
+  }
+
+  function openEdit(item: RoleListItem) {
+    setEditing(item);
+    formDialog.open();
+  }
+
   function requestDelete(item: RoleListItem) {
     setPendingDelete(item);
     setDeleteError(null);
@@ -48,7 +61,7 @@ export function useRolesListPage() {
   return {
     table: { items: list.items, isLoading: list.isLoading, error: list.error },
     pagination: { page: list.page, setPage: list.setPage, total: list.total, limit: list.limit },
-    actions: { requestDelete },
+    actions: { requestDelete, openCreate, openEdit },
     dialog: {
       open: deleteDialog.isOpen,
       pendingDelete,
@@ -56,5 +69,6 @@ export function useRolesListPage() {
       onClose: closeDeleteDialog,
       onConfirm: confirmDelete,
     },
+    formDialog: { open: formDialog.isOpen, editing, onClose: formDialog.close, onSaved: list.reload },
   };
 }
