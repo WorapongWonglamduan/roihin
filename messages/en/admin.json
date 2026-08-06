@@ -22,6 +22,7 @@
     "products": "Products",
     "inventory": "Inventory",
     "orders": "Orders",
+    "settings": "Settings",
     "logout": "Log out"
   },
   "dashboard": {
@@ -205,6 +206,77 @@
       "rejectReasonPlaceholder": "State a reason, e.g. amount doesn't match",
       "approvedAt": "Approved at {date}",
       "rejectedReason": "Rejected: {reason}"
+    }
+  },
+  "settings": {
+    "home": {
+      "title": "Settings",
+      "rolesDescription": "Manage roles and permissions for your team",
+      "usersDescription": "Manage staff accounts and assign roles",
+      "promotionsDescription": "Manage discount codes and promotions"
+    },
+    "roles": {
+      "title": "Roles",
+      "addButton": "Add role",
+      "addTitle": "Add new role",
+      "editTitle": "Edit role",
+      "backToList": "Back to roles",
+      "itemCount": "{count} items",
+      "permissionCount": "{count} permissions",
+      "empty": "No roles yet",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "confirmDeleteTitle": "Confirm role deletion",
+      "confirmDeleteDescription": "Delete the role \"{name}\"? This cannot be undone.",
+      "columns": {
+        "name": "Role name",
+        "permissionCount": "Permissions"
+      },
+      "fields": {
+        "name": "Role name",
+        "permissions": "Permissions"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "addButton": "Add user",
+      "addTitle": "Add new user",
+      "editTitle": "Edit user",
+      "backToList": "Back to users",
+      "itemCount": "{count} items",
+      "empty": "No users yet",
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noRoles": "No roles to assign yet",
+      "confirmDeleteTitle": "Confirm user deletion",
+      "confirmDeleteDescription": "Delete the user \"{name}\"? This cannot be undone.",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "roles": "Roles",
+        "status": "Status"
+      },
+      "fields": {
+        "email": "Email",
+        "name": "Name",
+        "password": "Password",
+        "newPassword": "New password (leave blank to keep unchanged)",
+        "isActive": "Active",
+        "roles": "Roles"
+      }
+    },
+    "promotions": {
+      "title": "Promotions"
     }
   }
 }

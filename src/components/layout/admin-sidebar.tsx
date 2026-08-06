@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, ChevronLeft, ChevronRight, LayoutDashboard, Menu, Package, ShoppingCart } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, LayoutDashboard, Menu, Package, Settings, ShoppingCart } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -20,7 +20,7 @@ import {
 
 const NAV_ITEMS: Array<{
   href: string;
-  labelKey: "dashboard" | "products" | "inventory" | "orders";
+  labelKey: "dashboard" | "products" | "inventory" | "orders" | "settings";
   icon: typeof LayoutDashboard;
   permission: Permission | null;
 }> = [
@@ -28,6 +28,9 @@ const NAV_ITEMS: Array<{
   { href: "/admin/products", labelKey: "products", icon: Package, permission: PERMISSION.PRODUCTS_VIEW },
   { href: "/admin/inventory", labelKey: "inventory", icon: Boxes, permission: PERMISSION.INVENTORY_VIEW },
   { href: "/admin/orders", labelKey: "orders", icon: ShoppingCart, permission: PERMISSION.ORDERS_VIEW },
+  // Gated only by "always visible to staff" here — the settings landing page self-gates each
+  // of its cards (roles/users/promotions) by their own permission.
+  { href: "/admin/settings", labelKey: "settings", icon: Settings, permission: null },
 ];
 
 function MobileSidebarOpener() {
