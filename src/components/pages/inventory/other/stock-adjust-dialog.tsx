@@ -27,6 +27,10 @@ export function StockAdjustDialog({
   const t = useTranslations("admin.inventory.adjust");
   const locale = useLocale();
   const { movements, form } = useStockAdjustDialog(open ? (item?.id ?? null) : null, onAdjusted);
+  // `item` is a snapshot from when the dialog opened — after a successful adjustment inside this
+  // same dialog session, the freshly-reloaded movement history has the true current value; the
+  // list row behind the dialog updates separately via onAdjusted's list.reload().
+  const currentStock = movements.data[0]?.quantityAfter ?? item?.stock ?? 0;
 
   return (
     <EntityDialog
@@ -37,7 +41,7 @@ export function StockAdjustDialog({
     >
       <div className="flex flex-col gap-6">
         <p className="text-sm text-muted-foreground">
-          {t("currentStock")}: <span className="font-medium text-foreground">{item?.stock ?? 0}</span>
+          {t("currentStock")}: <span className="font-medium text-foreground">{currentStock}</span>
         </p>
 
         <form onSubmit={form.submit} className="flex flex-col gap-4">
