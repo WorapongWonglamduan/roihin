@@ -10,6 +10,7 @@ export interface InventoryListItem {
   id: string;
   nameI18n: Record<string, string>;
   stock: number;
+  lowStockThreshold: number | null;
   option: {
     id: string;
     labelI18n: Record<string, string>;

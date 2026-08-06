@@ -154,6 +154,8 @@
     "cancel": "ยกเลิก",
     "confirmDeleteTitle": "ยืนยันการลบรายการสต็อก",
     "confirmDeleteDescription": "ต้องการลบ \"{name}\" ใช่หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+    "adjustStock": "ปรับสต็อก",
+    "lowStockBadge": "สต็อกต่ำ",
     "columns": {
       "name": "ชื่อวัสดุ",
       "stock": "จำนวนคงเหลือ",
@@ -161,7 +163,35 @@
     },
     "fields": {
       "name": "ชื่อวัสดุ",
-      "stock": "จำนวนคงเหลือ"
+      "stock": "จำนวนคงเหลือ",
+      "lowStockThreshold": "เกณฑ์สต็อกต่ำ (เว้นว่าง = ใช้ค่าเริ่มต้นของร้าน)"
+    },
+    "adjust": {
+      "title": "ปรับสต็อก: {name}",
+      "backToList": "กลับไปหน้าคลังสินค้า",
+      "loading": "กำลังโหลด...",
+      "currentStock": "จำนวนคงเหลือปัจจุบัน",
+      "directionIn": "รับเข้า",
+      "directionOut": "ตัดออก",
+      "quantityLabel": "จำนวน",
+      "reasonLabel": "เหตุผล",
+      "reasonPlaceholder": "เช่น รับของเข้าใหม่, นับสต็อกใหม่, ของชำรุด/สูญหาย",
+      "submit": "บันทึกการปรับสต็อก",
+      "submitting": "กำลังบันทึก...",
+      "historyTitle": "ประวัติการเปลี่ยนแปลงสต็อก",
+      "historyEmpty": "ยังไม่มีประวัติ",
+      "historyColumns": {
+        "date": "วันที่",
+        "type": "ประเภท",
+        "delta": "จำนวนที่เปลี่ยน",
+        "after": "คงเหลือหลังปรับ",
+        "note": "หมายเหตุ"
+      },
+      "historyType": {
+        "order": "ตัดจากออเดอร์",
+        "restock": "คืนสต็อก (ยกเลิกออเดอร์)",
+        "manual_adjustment": "ปรับด้วยตนเอง"
+      }
     }
   },
   "orders": {

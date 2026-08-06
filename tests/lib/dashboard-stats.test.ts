@@ -49,4 +49,14 @@ describe("getDashboardStats", () => {
     const stats = await getDashboardStats();
     expect(stats.lowStockCount).toBe(1);
   });
+
+  it("respects a per-item lowStockThreshold that differs from the global constant", async () => {
+    // Below its own threshold (10) but above the global constant (5) — must still count.
+    await prisma.inventoryItem.create({ data: { nameI18n: { en: "Custom threshold" }, stock: 8, lowStockThreshold: 10 } });
+    // Above its own threshold (2) but below the global constant (5) — must NOT count.
+    await prisma.inventoryItem.create({ data: { nameI18n: { en: "Loose threshold" }, stock: 3, lowStockThreshold: 2 } });
+
+    const stats = await getDashboardStats();
+    expect(stats.lowStockCount).toBe(1);
+  });
 });
