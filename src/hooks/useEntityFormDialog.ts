@@ -14,7 +14,9 @@ interface UseEntityFormDialogOptions<T extends { id: string }, TForm extends Fie
   // Merged into the submitted body on create only (e.g. attaching a parent id the entity's own
   // fields don't carry) — matches useEntityForm's transformBody, just scoped to create.
   transformCreateBody?: (values: TForm) => unknown;
-  onSuccess?: () => void;
+  // Passed through from useEntityForm's onSuccess — most callers ignore the response, but e.g.
+  // Products' create dialog needs the new row's id to navigate to its manage page.
+  onSuccess?: (data: unknown) => void;
 }
 
 // Wraps the existing useEntityForm (unchanged) to fit the create-XOR-edit-in-one-dialog shape:

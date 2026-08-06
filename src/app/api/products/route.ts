@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ProductMediaKind } from "@/generated/prisma/enums";
 import { hasPermission } from "@/lib/permissions";
 import { PERMISSION } from "@/constants/permissions";
 import { parsePagination } from "@/lib/pagination";
@@ -42,13 +41,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: "This product requires a stock quantity." }, { status: 400 });
   }
 
+  // Media/option groups are added afterward on the product's manage page (they need a real
+  // productId to attach to) — create only ever writes the base fields + its own InventoryItem.
   const product = await prisma.$transaction(async (tx) => {
     const inventoryItem = await tx.inventoryItem.create({
       data: { nameI18n: body.nameI18n, stock: Math.max(0, Math.floor(Number(body.stockQuantity))) },
     });
-    const inventoryItemId = inventoryItem.id;
 
-    const created = await tx.product.create({
+    return tx.product.create({
       data: {
         slug: body.slug,
         nameI18n: body.nameI18n,
@@ -56,29 +56,9 @@ export async function POST(req: NextRequest) {
         basePrice: body.basePrice,
         requiresModel: body.requiresModel ?? true,
         isActive: body.isActive ?? true,
-        inventoryItemId,
+        inventoryItemId: inventoryItem.id,
       },
     });
-
-    // Images/models picked on the Add page before this product existed (see
-    // useLocalProductMedia) — re-derive isPrimary here rather than trusting the client outright:
-    // keep only the first client-flagged primary per kind, force the rest false, so a client bug
-    // can never leave a product with two primaries of the same kind.
-    const pendingMedia: { kind: ProductMediaKind; url: string; isPrimary: boolean }[] = Array.isArray(body.media)
-      ? body.media
-      : [];
-    const primaryClaimedForKind = new Set<ProductMediaKind>();
-    if (pendingMedia.length > 0) {
-      await tx.productMedia.createMany({
-        data: pendingMedia.map((item, index) => {
-          const isPrimary = Boolean(item.isPrimary) && !primaryClaimedForKind.has(item.kind);
-          if (isPrimary) primaryClaimedForKind.add(item.kind);
-          return { productId: created.id, kind: item.kind, url: item.url, isPrimary, sortOrder: index };
-        }),
-      });
-    }
-
-    return created;
   });
 
   return NextResponse.json(product, { status: 201 });
