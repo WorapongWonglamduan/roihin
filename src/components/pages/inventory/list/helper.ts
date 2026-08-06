@@ -26,6 +26,27 @@ export function useInventoryListPage() {
   const [pendingDelete, setPendingDelete] = useState<InventoryListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const formDialog = useDisclosure();
+  const [editing, setEditing] = useState<InventoryListItem | null>(null);
+
+  const adjustDialog = useDisclosure();
+  const [adjusting, setAdjusting] = useState<InventoryListItem | null>(null);
+
+  function openCreate() {
+    setEditing(null);
+    formDialog.open();
+  }
+
+  function openEdit(item: InventoryListItem) {
+    setEditing(item);
+    formDialog.open();
+  }
+
+  function openAdjust(item: InventoryListItem) {
+    setAdjusting(item);
+    adjustDialog.open();
+  }
+
   function requestDelete(item: InventoryListItem) {
     setPendingDelete(item);
     setDeleteError(null);
@@ -55,7 +76,7 @@ export function useInventoryListPage() {
   return {
     table: { items: list.items, isLoading: list.isLoading, error: list.error },
     pagination: { page: list.page, setPage: list.setPage, total: list.total, limit: list.limit },
-    actions: { requestDelete },
+    actions: { requestDelete, openCreate, openEdit, openAdjust },
     dialog: {
       open: deleteDialog.isOpen,
       pendingDelete,
@@ -63,5 +84,7 @@ export function useInventoryListPage() {
       onClose: closeDeleteDialog,
       onConfirm: confirmDelete,
     },
+    formDialog: { open: formDialog.isOpen, editing, onClose: formDialog.close, onSaved: list.reload },
+    adjustDialog: { open: adjustDialog.isOpen, adjusting, onClose: adjustDialog.close, onAdjusted: list.reload },
   };
 }

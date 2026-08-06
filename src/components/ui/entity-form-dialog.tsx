@@ -21,6 +21,7 @@ interface EntityFormDialogProps {
   // Extra content rendered below the DynamicFormFields, e.g. a hand-built checkbox grid that
   // isn't a plain FieldConfig (PermissionCheckboxGrid, RoleCheckboxList).
   children?: ReactNode;
+  contentClassName?: string;
 }
 
 // Composes EntityDialog + DynamicFormFields + a standard Cancel/Save footer — every entity's
@@ -40,12 +41,14 @@ export function EntityFormDialog({
   savingLabel,
   cancelLabel,
   children,
+  contentClassName,
 }: EntityFormDialogProps) {
   return (
     <EntityDialog
       open={open}
       onOpenChange={onOpenChange}
       title={title}
+      contentClassName={contentClassName}
       footer={
         <>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

@@ -2,7 +2,6 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { Boxes, MoreHorizontal, PackageOpen, Pencil, Plus, Scale, Trash2 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -24,13 +23,15 @@ import {
 } from "@/components/ui/table";
 import { EntityDialog } from "@/components/ui/entity-dialog";
 import { getLocalizedField } from "@/lib/i18n/content";
+import { InventoryFormDialog } from "../other/inventory-form-dialog";
+import { StockAdjustDialog } from "../other/stock-adjust-dialog";
 import { useInventoryListPage } from "./helper";
 
 export function InventoryList() {
   const t = useTranslations("admin.inventory");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const { table, pagination, actions, dialog } = useInventoryListPage();
+  const { table, pagination, actions, dialog, formDialog, adjustDialog } = useInventoryListPage();
 
   return (
     <div className="flex flex-col gap-4 p-8">
@@ -46,7 +47,7 @@ export function InventoryList() {
             </div>
           </div>
           <CardAction>
-            <Button nativeButton={false} render={<Link href="/admin/inventory/add" />}>
+            <Button onClick={actions.openCreate}>
               <Plus />
               {t("addButton")}
             </Button>
@@ -107,15 +108,11 @@ export function InventoryList() {
                               <span className="sr-only">{tCommon("actions")}</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                render={<Link href={`/admin/inventory/edit/${inventoryItem.id}`} />}
-                              >
+                              <DropdownMenuItem onClick={() => actions.openEdit(inventoryItem)}>
                                 <Pencil />
                                 {t("edit")}
                               </DropdownMenuItem>
-                              <DropdownMenuItem
-                                render={<Link href={`/admin/inventory/adjust/${inventoryItem.id}`} />}
-                              >
+                              <DropdownMenuItem onClick={() => actions.openAdjust(inventoryItem)}>
                                 <Scale />
                                 {t("adjustStock")}
                               </DropdownMenuItem>
@@ -191,6 +188,24 @@ export function InventoryList() {
             </Button>
           </>
         }
+      />
+
+      <InventoryFormDialog
+        open={formDialog.open}
+        onOpenChange={(open) => {
+          if (!open) formDialog.onClose();
+        }}
+        editing={formDialog.editing}
+        onSaved={formDialog.onSaved}
+      />
+
+      <StockAdjustDialog
+        open={adjustDialog.open}
+        onOpenChange={(open) => {
+          if (!open) adjustDialog.onClose();
+        }}
+        item={adjustDialog.adjusting}
+        onAdjusted={adjustDialog.onAdjusted}
       />
     </div>
   );
