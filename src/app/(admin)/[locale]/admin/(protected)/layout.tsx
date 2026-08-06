@@ -11,7 +11,7 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
       {/* pt-14 on the header (mobile only) clears the fixed mobile hamburger (AdminSidebar's
           MobileSidebarOpener) — desktop uses the sidebar's own floating collapse toggle instead. */}
       <SidebarInset className="bg-muted/30">
-        <div className="pt-14 md:pt-0">
+        <div className="sticky top-0 z-20 pt-14 md:pt-0">
           <AdminHeader />
         </div>
         <div className="flex-1">{children}</div>
